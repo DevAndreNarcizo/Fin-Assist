@@ -1,4 +1,5 @@
 import customtkinter as ctk
+import threading
 from src.controllers.transaction_controller import TransactionController
 from src.controllers.goal_controller import GoalController
 from src.controllers.chatbot_controller import ChatbotController

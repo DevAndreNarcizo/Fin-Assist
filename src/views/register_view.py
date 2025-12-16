@@ -9,89 +9,139 @@ class RegisterView(ctk.CTkFrame):
         self.setup_ui()
     
     def setup_ui(self):
-        # Configuração do frame principal
-        self.configure(fg_color="#1a1a1a")
+        # Configuração do fundo principal
+        self.configure(fg_color="#121212")
         
-        # Frame de cadastro
-        register_frame = ctk.CTkFrame(self, fg_color="#2b2b2b", corner_radius=15)
-        register_frame.pack(pady=50, padx=50, fill="both", expand=True)
+        # Frame centralizado (Card Flutuante)
+        register_frame = ctk.CTkFrame(
+            self, 
+            fg_color="#1e1e1e", 
+            corner_radius=20,
+            border_width=1,
+            border_color="#333333",
+            width=400
+        )
+        register_frame.place(relx=0.5, rely=0.5, anchor="center")
         
+        # Conteúdo do Card
+        content_frame = ctk.CTkFrame(register_frame, fg_color="transparent")
+        content_frame.pack(padx=40, pady=40, fill="both", expand=True)
+        
+        # Logo
+        try:
+            from PIL import Image
+            import os
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            logo_path = os.path.join(base_dir, "assets", "logo.png")
+            
+            logo_img = ctk.CTkImage(
+                light_image=Image.open(logo_path),
+                dark_image=Image.open(logo_path),
+                size=(70, 70)
+            )
+            ctk.CTkLabel(content_frame, text="", image=logo_img).pack(pady=(0, 15))
+        except Exception as e:
+            print(f"Erro ao carregar logo: {e}")
+
         # Título
         title_label = ctk.CTkLabel(
-            register_frame,
+            content_frame,
             text="Criar Conta",
-            font=("Roboto", 32, "bold"),
+            font=("Outfit", 26, "bold"),
             text_color="#ffffff"
         )
-        title_label.pack(pady=30)
+        title_label.pack(pady=(0, 25))
         
-        # Frame para campos de entrada
-        input_frame = ctk.CTkFrame(register_frame, fg_color="transparent")
-        input_frame.pack(pady=20, padx=40, fill="both")
-        
-        # Campo de nome de usuário
+        # Campos de Entrada
         self.username_entry = ctk.CTkEntry(
-            input_frame,
+            content_frame,
             placeholder_text="Nome de usuário",
-            width=300,
-            height=40,
-            font=("Roboto", 14)
+            width=320,
+            height=45,
+            font=("Roboto", 14),
+            corner_radius=10,
+            border_width=1,
+            border_color="#333333",
+            fg_color="#2b2b2b"
         )
-        self.username_entry.pack(pady=10)
+        self.username_entry.pack(pady=(0, 15))
         
-        # Campo de email
         self.email_entry = ctk.CTkEntry(
-            input_frame,
+            content_frame,
             placeholder_text="Email",
-            width=300,
-            height=40,
-            font=("Roboto", 14)
+            width=320,
+            height=45,
+            font=("Roboto", 14),
+            corner_radius=10,
+            border_width=1,
+            border_color="#333333",
+            fg_color="#2b2b2b"
         )
-        self.email_entry.pack(pady=10)
+        self.email_entry.pack(pady=(0, 15))
         
-        # Campo de senha
         self.password_entry = ctk.CTkEntry(
-            input_frame,
+            content_frame,
             placeholder_text="Senha",
-            width=300,
-            height=40,
+            width=320,
+            height=45,
             font=("Roboto", 14),
-            show="*"
+            show="*",
+            corner_radius=10,
+            border_width=1,
+            border_color="#333333",
+            fg_color="#2b2b2b"
         )
-        self.password_entry.pack(pady=10)
+        self.password_entry.pack(pady=(0, 15))
         
-        # Campo de confirmação de senha
         self.confirm_password_entry = ctk.CTkEntry(
-            input_frame,
+            content_frame,
             placeholder_text="Confirmar senha",
-            width=300,
-            height=40,
+            width=320,
+            height=45,
             font=("Roboto", 14),
-            show="*"
+            show="*",
+            corner_radius=10,
+            border_width=1,
+            border_color="#333333",
+            fg_color="#2b2b2b"
         )
-        self.confirm_password_entry.pack(pady=10)
+        self.confirm_password_entry.pack(pady=(0, 25))
         
         # Botão de cadastro
         register_button = ctk.CTkButton(
-            input_frame,
+            content_frame,
             text="Cadastrar",
-            width=300,
-            height=40,
+            width=320,
+            height=45,
             font=("Roboto", 14, "bold"),
+            fg_color="#6200ea",
+            hover_color="#5000d0",
+            corner_radius=10,
             command=self.register
         )
-        register_button.pack(pady=20)
+        register_button.pack(pady=(0, 20))
         
         # Link para voltar ao login
+        footer_frame = ctk.CTkFrame(content_frame, fg_color="transparent")
+        footer_frame.pack(pady=0)
+        
         back_label = ctk.CTkLabel(
-            input_frame,
-            text="Voltar para o login",
+            footer_frame,
+            text="Já tem uma conta?",
             font=("Roboto", 12),
-            text_color="#4a9eff",
+            text_color="#aaa"
+        )
+        back_label.pack(side="left", padx=2)
+        
+        login_link = ctk.CTkLabel(
+            footer_frame,
+            text="Entrar",
+            font=("Roboto", 12, "bold"),
+            text_color="#6200ea",
             cursor="hand2"
         )
-        back_label.pack(pady=10)
-        back_label.bind("<Button-1>", lambda e: self.show_login())
+        login_link.pack(side="left", padx=2)
+        login_link.bind("<Button-1>", lambda e: self.show_login())
     
     def register(self):
         username = self.username_entry.get()

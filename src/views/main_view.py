@@ -81,12 +81,30 @@ class MainView(ctk.CTkFrame):
 
     def create_sidebar_buttons(self):
         # --- Logo Estilizado ---
+        # --- Logo Estilizado ---
         logo_frame = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        logo_frame.pack(pady=(30, 40), padx=20, fill="x")
+        logo_frame.pack(pady=(30, 20), padx=20, fill="x")
         
-        ctk.CTkLabel(logo_frame, text="✨", font=("Segoe UI Emoji", 24)).pack(side="left")
-        ctk.CTkLabel(logo_frame, text="Fin-Assist", font=("Outfit", 22, "bold"), text_color="#ffffff").pack(side="left", padx=10)
-        ctk.CTkLabel(logo_frame, text="PRO", font=("Roboto", 10, "bold"), text_color="#FFD740", fg_color="#333", corner_radius=5).pack(side="left", padx=0, pady=5)
+        try:
+            from PIL import Image
+            import os
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            logo_path = os.path.join(base_dir, "assets", "logo.png")
+            
+            logo_img = ctk.CTkImage(
+                light_image=Image.open(logo_path),
+                dark_image=Image.open(logo_path),
+                size=(140, 140) # Tamanho maior para a sidebar
+            )
+            ctk.CTkLabel(logo_frame, text="", image=logo_img).pack(anchor="center")
+            
+            # Texto abaixo da logo (Opcional, mas fica bom)
+            ctk.CTkLabel(logo_frame, text="Fin-Assist PRO", font=("Outfit", 18, "bold"), text_color="#fff").pack(pady=(10, 0))
+            
+        except Exception as e:
+            print(f"Erro sidebar logo: {str(e)}")
+            # Fallback
+            ctk.CTkLabel(logo_frame, text="FA", font=("Outfit", 30, "bold")).pack()
         
         # --- Menu de Navegação ---
         # (Nome, Ícone, Comando)

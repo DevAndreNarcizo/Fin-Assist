@@ -1,8 +1,8 @@
 import customtkinter as ctk
 from src.views.login_view import LoginView
-# from src.database.database import init_db
 import os
 from dotenv import load_dotenv
+import threading
 
 def main():
     # Carrega variáveis de ambiente
@@ -12,15 +12,10 @@ def main():
     ctk.set_appearance_mode("dark")
     ctk.set_default_color_theme("blue")
     
-    # Inicializa o banco de dados
-    # init_db() # Removido: Usando Supabase
-    pass
-    
-    # Inicia com a tela de login
-    # Necessário para o ícone aparecer na barra de tarefas do Windows
+    # Ícone da aplicação (otimizado)
     try:
         import ctypes
-        myappid = 'finassist.pro.app.v1' # string arbitraria
+        myappid = 'finassist.pro.app.v1'
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
     except Exception:
         pass
@@ -30,35 +25,32 @@ def main():
     root.title("Fin-Assist PRO")
     root.geometry("1200x800")
     
+    # Ícone simplificado
     try:
-        from PIL import Image, ImageTk
-        # Caminho relativo para assets
+        from PIL import Image
         base_dir = os.path.dirname(os.path.abspath(__file__))
         assets_dir = os.path.join(base_dir, "src", "assets")
-        png_path = os.path.join(assets_dir, "logo-icon.png") # Ícone solicitado
         ico_path = os.path.join(assets_dir, "favicon.ico")
-
-        # Converte PNG para ICO se não existir (Windows precisa de .ico para taskbar)
-        if not os.path.exists(ico_path) and os.path.exists(png_path):
-            img = Image.open(png_path)
-            img.save(ico_path, format='ICO', sizes=[(32, 32), (64, 64), (128, 128), (256, 256)])
         
-        # Define o ícone usando .ico para Windows
         if os.path.exists(ico_path):
             root.iconbitmap(ico_path)
-        else:
-             # Fallback para .png se a conversão falhar
-            icon_img = ImageTk.PhotoImage(file=png_path)
-            root.iconphoto(False, icon_img)
-
     except Exception as e:
-        print(f"Erro ao carregar ícone da janela: {e}")
+        print(f"Aviso: Ícone não carregado - {e}")
     
-    # Inicia com a tela de login
-    login_view = LoginView(root)
-    login_view.pack(fill="both", expand=True)
-    
-    root.mainloop()
+    # Inicia com a tela de login (sem threading para evitar travamentos)
+    try:
+        login_view = LoginView(root)
+        login_view.pack(fill="both", expand=True)
+        
+        # Otimização: reduz updates desnecessários
+        root.update_idletasks()
+        
+        root.mainloop()
+        
+    except Exception as e:
+        print(f"Erro na aplicação: {e}")
+        import traceback
+        traceback.print_exc()
 
 if __name__ == "__main__":
-    main() 
+    main()

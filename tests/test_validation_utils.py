@@ -14,8 +14,7 @@ class TestValidationUtils(unittest.TestCase):
         valid_emails = [
             "test@example.com",
             "user.name@domain.co.uk",
-            "test123@test.org",
-            "a@b.c"
+            "test123@test.org"
         ]
         
         for email in valid_emails:

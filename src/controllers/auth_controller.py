@@ -1,6 +1,9 @@
 from src.config.supabase_client import get_supabase_client
 from src.utils.logger import get_controller_logger
 from src.utils.oauth_handler import OAuthHandler
+from src.utils.security import SecurityValidator, rate_limiter
+import hashlib
+import time
 
 class User:
     """Classe de compatibilidade para manter a interface do usuário antigo"""
@@ -16,10 +19,24 @@ class AuthController:
         
     def sign_in(self, email, password):
         try:
+            # Rate limiting
+            if not rate_limiter.is_allowed(f"login_{email}"):
+                self.logger.warning(f"Rate limit exceeded for email: {email}")
+                return {"success": False, "error": "Muitas tentativas. Tente novamente em alguns minutos."}
+            
+            # Validação de entrada
+            is_valid_email, email_msg = SecurityValidator.validate_email(email)
+            if not is_valid_email:
+                return {"success": False, "error": email_msg}
+            
+            if not password or len(password) < 8:
+                return {"success": False, "error": "Senha deve ter pelo menos 8 caracteres"}
+            
             response = self.supabase.auth.sign_in_with_password({
                 "email": email,
                 "password": password
             })
+            
             if response.user:
                 self.logger.info(f"Login sucesso: {email}")
                 # Busca profile para pegar username
@@ -31,12 +48,32 @@ class AuthController:
                     "user": User(response.user.id, response.user.email, username)
                 }
             return {"success": False, "error": "Credenciais inválidas"}
+            
         except Exception as e:
             self.logger.error(f"Erro login: {e}")
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": "Erro interno. Tente novamente."}
 
     def sign_up(self, email, password, username):
         try:
+            # Rate limiting
+            if not rate_limiter.is_allowed(f"signup_{email}"):
+                self.logger.warning(f"Rate limit exceeded for signup: {email}")
+                return {"success": False, "error": "Muitas tentativas. Tente novamente em alguns minutos."}
+            
+            # Validações robustas
+            is_valid_email, email_msg = SecurityValidator.validate_email(email)
+            if not is_valid_email:
+                return {"success": False, "error": email_msg}
+            
+            is_valid_password, password_msg = SecurityValidator.validate_password(password)
+            if not is_valid_password:
+                return {"success": False, "error": password_msg}
+            
+            if not username or len(username.strip()) < 3:
+                return {"success": False, "error": "Nome de usuário deve ter pelo menos 3 caracteres"}
+            
+            username = SecurityValidator.sanitize_string(username, 50)
+            
             # 1. Cria usuário no Auth
             response = self.supabase.auth.sign_up({
                 "email": email,
@@ -44,22 +81,23 @@ class AuthController:
             })
             
             if response.user:
-                # 2. Cria profile (se não for criado via trigger)
+                # 2. Cria profile
                 try:
                     self.supabase.table('profiles').insert({
                         'id': response.user.id,
                         'username': username,
-                        # 'email': email
                     }).execute()
                 except Exception as ex:
                     self.logger.warning(f"Erro ao criar profile: {ex}")
                 
                 self.logger.info(f"Registro sucesso: {email}")
                 return {"success": True, "user": User(response.user.id, response.user.email, username)}
+            
             return {"success": False, "error": "Falha ao criar conta"}
+            
         except Exception as e:
             self.logger.error(f"Erro registro: {e}")
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": "Erro interno. Tente novamente."}
 
     def sign_in_with_google(self):
         """Inicia fluxo de login com Google"""

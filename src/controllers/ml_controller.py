@@ -1,6 +1,8 @@
 from src.config.supabase_client import get_supabase_client
 from src.ml.models.spending_predictor import SpendingPredictor
 from src.ml.models.category_classifier import CategoryClassifier
+from src.utils.cache import app_cache, cached_operation
+from src.utils.logger import get_controller_logger
 import joblib
 import os
 import json
@@ -12,13 +14,14 @@ class MLController:
     def __init__(self, user_id):
         self.user_id = user_id
         self.supabase = get_supabase_client()
+        self.logger = get_controller_logger()
         self.models_dir = os.path.join(os.path.dirname(__file__), '..', 'models')
         os.makedirs(self.models_dir, exist_ok=True)
         
         self.spending_predictor = SpendingPredictor()
         self.category_classifier = CategoryClassifier()
         
-        # Tenta carregar modelos existentes
+        # Carrega modelos existentes
         self._load_models()
         
     def _load_models(self):
@@ -58,25 +61,31 @@ class MLController:
         
         return results
     
+    @cached_operation("ml_prediction", ttl=1800)  # 30 minutos
     def predict_next_month_spending(self):
-        """Prevê gastos para o próximo mês"""
-        prediction = self.spending_predictor.predict_future(days=30)
-        
-        # Opcional: Salvar previsão no histórico
-        if prediction['confidence'] > 0:
-            try:
-                self.supabase.table('ml_predictions').insert({
-                    'user_id': self.user_id,
-                    'prediction_type': 'spending_next_month',
-                    'prediction_date': datetime.now().isoformat(),
-                    'predicted_value': prediction['predicted_total'],
-                    'confidence': prediction['confidence'],
-                    'metadata': json.dumps(prediction)
-                }).execute()
-            except Exception as e:
-                print(f"Erro ao salvar previsão: {e}")
-                
-        return prediction
+        """Prevê gastos com cache otimizado"""
+        try:
+            prediction = self.spending_predictor.predict_future(days=30)
+            
+            # Salva previsão no histórico se confiança alta
+            if prediction.get('confidence', 0) > 0.7:
+                try:
+                    self.supabase.table('ml_predictions').insert({
+                        'user_id': self.user_id,
+                        'prediction_type': 'spending_next_month',
+                        'prediction_date': datetime.now().isoformat(),
+                        'predicted_value': prediction['predicted_total'],
+                        'confidence': prediction['confidence'],
+                        'metadata': json.dumps(prediction)
+                    }).execute()
+                except Exception as e:
+                    self.logger.warning(f"Erro ao salvar previsão: {e}")
+                    
+            return prediction
+            
+        except Exception as e:
+            self.logger.error(f"Erro na previsão ML: {e}")
+            return {'predicted_total': 0.0, 'confidence': 0.0}
 
     def suggest_category(self, description):
         """Sugere categoria baseada na descrição"""

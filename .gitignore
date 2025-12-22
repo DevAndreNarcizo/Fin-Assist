@@ -1,8 +1,30 @@
-# Python
+# Arquivos de ambiente (CRÍTICO - Nunca commitar)
+.env
+.env.local
+.env.production
+
+# Credenciais e chaves
+*.key
+*.pem
+credentials.json
+config.json
+
+# Banco de dados local
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Cache Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+
+# Distribuição / packaging
 .Python
 build/
 develop-eggs/
@@ -19,60 +41,66 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-MANIFEST
 
-# Virtual Environment
-venv/
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Environments
+.venv
 env/
+venv/
 ENV/
 env.bak/
 venv.bak/
 
-# IDE
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-.DS_Store
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-database/*.db
-
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# Logs
-logs/
-*.log
-
-# Exports e Backups
-exports/
-backups/
-*.csv
-*.json
-*.pdf
 
 # OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
-# Assets temporários
-assets/temp/
-*.tmp
+# Modelos ML treinados
+src/models/*.pkl
+src/models/*.joblib
 
-# Testes
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
+# Exports e backups
+exports/
+backups/
+temp/
 
-# Projeto específico
-readme.MD
-*.md.backup
-
+# Arquivos de configuração local
+local_config.py
+settings_local.py

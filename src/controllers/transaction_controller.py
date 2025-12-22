@@ -1,8 +1,12 @@
 from src.config.supabase_client import get_supabase_client
 from src.utils.logger import get_controller_logger
+from src.utils.security import SecurityValidator, InputSanitizer, rate_limiter
+from src.utils.cache import app_cache, QueryOptimizer, cached_operation
 from src.controllers.ml_controller import MLController
 from datetime import datetime
 from typing import Optional, List, Dict
+import asyncio
+import threading
 
 class TransactionController:
     def __init__(self, user):
@@ -18,20 +22,42 @@ class TransactionController:
             self.logger.warning("ML Controller não pode ser inicializado")
 
     def add_transaction(self, type: str, category: str, amount: float, description: str = None, date: str = None, subcategory: str = None) -> bool:
-        """Adiciona nova transação no Supabase"""
+        """Adiciona nova transação com validação robusta e rate limiting"""
         try:
-            # Validações básicas
-            if type not in ['income', 'expense', 'investment']:
+            # Rate limiting
+            if not rate_limiter.is_allowed(f"add_trans_{self.user.id}"):
+                self.logger.warning(f"Rate limit exceeded for user {self.user.id}")
+                return False
+            
+            # Validações de segurança
+            if not InputSanitizer.validate_transaction_type(type):
                 self.logger.error(f"Tipo inválido: {type}")
                 return False
             
-            if amount <= 0:
-                self.logger.error(f"Valor inválido: {amount}")
+            is_valid_amount, amount_msg = SecurityValidator.validate_amount(amount)
+            if not is_valid_amount:
+                self.logger.error(f"Valor inválido: {amount_msg}")
                 return False
-
+            
+            is_valid_category, cat_msg = InputSanitizer.validate_category_name(category)
+            if not is_valid_category:
+                self.logger.error(f"Categoria inválida: {cat_msg}")
+                return False
+            
+            # Sanitização
+            description = SecurityValidator.sanitize_string(description or "", 200)
+            subcategory = SecurityValidator.sanitize_string(subcategory or "", 100)
+            
+            # Validação de data
+            if date:
+                is_valid_date, date_msg = SecurityValidator.validate_date(date)
+                if not is_valid_date:
+                    self.logger.error(f"Data inválida: {date_msg}")
+                    return False
+            
             # Prepara dados
             data = {
-                "user_id": self.user.id, # Em produção com RLS, o user_id pode ser omitido se usar auth.uid() no default, mas explícito é mais seguro para migração
+                "user_id": self.user.id,
                 "type": type,
                 "category": category,
                 "subcategory": subcategory,
@@ -40,14 +66,12 @@ class TransactionController:
                 "date": date or datetime.now().isoformat()
             }
             
-            # TODO: Integração ML (Anomalia)
-            # if self.ml_controller:
-            #     check = self.ml_controller.check_anomaly(data)
-            #     if check['is_anomaly']:
-            #         data['is_anomaly'] = True
-            
             # Insere no Supabase
             self.supabase.table("transactions").insert(data).execute()
+            
+            # Invalida cache relacionado
+            app_cache.invalidate(f"transactions_{self.user.id}")
+            app_cache.invalidate(f"balance_{self.user.id}")
             
             self.logger.info(f"Transação adicionada: {type} - {amount}")
             return True
@@ -56,32 +80,33 @@ class TransactionController:
             self.logger.error(f"Erro ao adicionar: {e}", exc_info=True)
             return False
 
+    @cached_operation("transactions", ttl=60)
     def get_transactions(self, start_date=None, end_date=None, type=None) -> List[Dict]:
-        """Busca transações com filtros"""
+        """Busca transações com cache e otimização"""
         try:
-            query = self.supabase.table("transactions").select("*").eq("user_id", self.user.id)
+            filters = {
+                'start_date': start_date,
+                'end_date': end_date,
+                'type': type,
+                'limit': 500  # Limite para performance
+            }
             
-            if start_date:
-                query = query.gte("date", start_date)
-            if end_date:
-                query = query.lte("date", end_date)
-            if type:
-                query = query.eq("type", type)
-                
-            response = query.order("date", desc=True).execute()
+            query = QueryOptimizer.build_transaction_query(
+                self.supabase, self.user.id, filters
+            )
+            
+            response = query.execute()
             return response.data
             
         except Exception as e:
             self.logger.error(f"Erro ao buscar: {e}", exc_info=True)
             return []
 
+    @cached_operation("balance", ttl=30)
     def get_balance(self) -> float:
-        """Calcula saldo (Income - Expense)"""
+        """Calcula saldo com cache otimizado"""
         try:
-            # Opção 1: Calcular no banco (RPC ou View) - Mais eficiente
-            # Opção 2: Trazer tudo e somar (simples para MVP)
-            # Vamos usar uma query mais otimizada selecionando apenas type e amount
-            
+            # Query otimizada - apenas campos necessários
             response = self.supabase.table("transactions")\
                 .select("type, amount")\
                 .eq("user_id", self.user.id)\

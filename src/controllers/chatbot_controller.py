@@ -5,6 +5,9 @@ import json
 from datetime import datetime, timedelta
 from src.utils.logger import get_controller_logger
 from src.utils.message_utils import MessageUtils
+from src.utils.security import rate_limiter, SecurityValidator
+from src.utils.cache import app_cache, cached_operation
+from src.config.settings import AI_ENABLED
 
 class ChatbotController:
     def __init__(self, user=None, transaction_controller=None, goal_controller=None):
@@ -20,7 +23,7 @@ class ChatbotController:
         self.setup_gemini()
     
     def setup_gemini(self):
-        """Configura a API do Gemini com prompt especializado"""
+        """Configura a API do Gemini de forma otimizada"""
         if not self.api_key:
             self.logger.warning("GEMINI_API_KEY não configurada. Chatbot funcionará apenas com respostas pré-definidas.")
             self.api_available = False
@@ -29,24 +32,21 @@ class ChatbotController:
         try:
             genai.configure(api_key=self.api_key)
             
-            # Testa a conexão com a API
-            test_model = genai.GenerativeModel('gemini-pro')
-            test_response = test_model.generate_content("test")
+            # Modelo atualizado e mais rápido
+            self.model = genai.GenerativeModel('gemini-1.5-flash')
             
-            # Prompt especializado para assistente financeiro
-            system_prompt = self._get_financial_assistant_prompt()
-            
-            self.model = genai.GenerativeModel('gemini-pro')
-            self.chat = self.model.start_chat(history=[])
-            
-            # Envia o prompt inicial
-            self.chat.send_message(system_prompt)
-            
-            self.api_available = True
-            self.logger.info("Gemini API configurada com sucesso")
+            # Teste simples sem gerar conteúdo complexo
+            try:
+                # Apenas configura, não testa (evita travamento)
+                self.chat = self.model.start_chat(history=[])
+                self.api_available = True
+                self.logger.info("Gemini API configurada com sucesso")
+            except Exception as test_error:
+                self.logger.warning(f"Gemini configurado mas teste falhou: {test_error}")
+                self.api_available = False
             
         except Exception as e:
-            self.logger.error(f"Erro ao configurar Gemini: {e}", exc_info=True)
+            self.logger.error(f"Erro ao configurar Gemini: {e}")
             self.api_available = False
     
     def _get_financial_assistant_prompt(self):
@@ -196,72 +196,38 @@ DADOS FINANCEIROS ATUAIS (últimos 3 meses):
             return f"Erro ao obter dados: {str(e)}"
     
     def get_response(self, message):
-        """Obtém resposta personalizada do assistente financeiro com análise inteligente de intenção"""
-        # Sempre tenta usar Gemini se disponível para melhor interpretação
-        if self.api_available and self.chat:
+        """Obtém resposta com rate limiting e validação"""
+        # Rate limiting
+        user_id = getattr(self.user, 'id', 'anonymous')
+        if not rate_limiter.is_allowed(f"chat_{user_id}"):
+            return "Muitas mensagens. Aguarde um momento antes de continuar."
+        
+        # Sanitização da entrada
+        message = SecurityValidator.sanitize_string(message, 500)
+        
+        if not message.strip():
+            return "Por favor, digite uma pergunta válida."
+        
+        # Usa Gemini se disponível e configurado
+        if AI_ENABLED and self.api_available and self.chat:
             try:
-                # Analisa a intenção do usuário e fornece resposta contextualizada
                 context_message = f"""
 Dados financeiros atuais do usuário:
 {self._get_user_financial_data()}
 
 MENSAGEM DO USUÁRIO: "{message}"
 
-**SISTEMA DE INTERPRETAÇÃO DE INTENÇÃO - LEIA COM ATENÇÃO:**
-
-Sua primeira tarefa é INTERPRETAR e ASSIMILAR o que o usuário realmente quer saber, mesmo que:
-- Não use palavras exatas ou técnicas
-- Use linguagem coloquial ou informal
-- Fale de forma indireta ou implícita
-- Mencione apenas o problema sem perguntar diretamente
-
-**PASSOS OBRIGATÓRIOS DE INTERPRETAÇÃO:**
-
-1. **IDENTIFIQUE A INTENÇÃO REAL (exemplos):**
-   - "Tenho R$ 5.000 sobrando" → INVESTIMENTOS (onde investir esse dinheiro)
-   - "Gasto mais do que ganho" → ECONOMIA/ORÇAMENTO (redução de gastos)
-   - "Não sobra nada no final" → ECONOMIA (controle financeiro)
-   - "O que é melhor CDB ou Tesouro?" → INVESTIMENTOS (comparação)
-   - "Como fazer dinheiro render?" → INVESTIMENTOS (estratégias)
-   - "Preciso juntar R$ 20.000" → METAS (planejamento para atingir)
-   - "Estou com dívidas" → DÍVIDAS (plano de quitação)
-   - "Quero me aposentar" → APOSENTADORIA (planejamento)
-
-2. **IDENTIFIQUE O TEMA PRINCIPAL:**
-   Economia | Investimentos | Dívidas | Metas | Orçamento | Reserva | Aposentadoria | Inflação | Impostos | Segurança
-
-3. **PERSONALIZE COM OS DADOS:**
-   - Use os dados financeiros fornecidos acima
-   - Faça cálculos específicos para o usuário
-   - Dê exemplos com valores reais dele
-   - Mencione suas categorias de gastos se relevante
-
-**DIRETRIZES DE RESPOSTA:**
-
-1. ✅ Seja OBJETIVO, PRÁTICO e DIRETO
-2. ✅ Forneça passos acionáveis e específicos
-3. ✅ Use números e cálculos (valores concretos)
-4. ✅ Explique o "porquê" das recomendações
-5. ✅ Mencione riscos quando houver
-6. ✅ Compare opções quando apropriado
-7. ✅ Use quebras de linha (\\n) para formatação
-8. ✅ Estruture com tópicos e listas numeradas
-9. ✅ Responda completa mas concisamente
-10. ✅ Seja consultor sério e confiável
-
-**RESPONDA AGORA interpretando a intenção e dando a melhor resposta:**
+Responda de forma clara e objetiva sobre finanças.
 """
                 
                 response = self.chat.send_message(context_message)
-                self.logger.info(f"Resposta do Gemini gerada com sucesso")
-                formatted_response = self._format_response_with_line_breaks(response.text)
-                return formatted_response
+                self.logger.info("Resposta do Gemini gerada")
+                return self._format_response_with_line_breaks(response.text)
+                
             except Exception as e:
-                self.logger.error(f"Erro ao obter resposta do Gemini: {e}", exc_info=True)
-                # Se falhar, usa fallback inteligente
+                self.logger.error(f"Erro Gemini: {e}")
                 return self._get_intelligent_fallback_response(message)
         else:
-            # Usa sistema de fallback inteligente quando API não disponível
             return self._get_intelligent_fallback_response(message)
     
     def _format_response_with_line_breaks(self, text):

@@ -5,13 +5,12 @@ from pathlib import Path
 DB_PATH = Path(__file__).parent.parent.parent / "database" / "fin_assist.db"
 
 def init_db():
-    """Inicializa o banco de dados e cria as tabelas necessárias"""
+    """Inicializa o banco de dados SQLite para testes"""
     # Cria o diretório do banco de dados se não existir
-    os.makedirs(DB_PATH.parent, exist_ok=True)
+    os.makedirs(str(DB_PATH.parent), exist_ok=True)
     
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(str(DB_PATH))
     cursor = conn.cursor()
-    # Garante chaves estrangeiras ativas
     cursor.execute("PRAGMA foreign_keys = ON;")
     
     # Tabela de usuários
@@ -30,42 +29,13 @@ def init_db():
     CREATE TABLE IF NOT EXISTS transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
-        type TEXT NOT NULL,  -- 'income', 'expense', 'investment'
+        type TEXT NOT NULL,
         category TEXT NOT NULL,
         subcategory TEXT,
         amount REAL NOT NULL,
         description TEXT,
         date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id)
-    )
-    ''')
-
-    # Migração leve: adiciona coluna subcategory se a tabela existir sem ela
-    try:
-        cursor.execute("PRAGMA table_info(transactions);")
-        cols = [row[1] for row in cursor.fetchall()]
-        if 'subcategory' not in cols:
-            cursor.execute("ALTER TABLE transactions ADD COLUMN subcategory TEXT;")
-    except Exception:
-        # Evita quebrar inicialização caso PRAGMA falhe em algum ambiente
-        pass
-
-    # Índices para performance nas consultas mais comuns
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_transactions_user_date ON transactions(user_id, date);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_transactions_user_type ON transactions(user_id, type);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_goals_user_status ON financial_goals(user_id, status);")
-    
-    # Tabela de categorias
-    cursor.execute('''
-    CREATE TABLE IF NOT EXISTS categories (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        type TEXT NOT NULL,  -- 'income', 'expense', 'investment'
-        name TEXT NOT NULL,
-        is_default INTEGER DEFAULT 0,  -- 0 = personalizada, 1 = padrão do sistema
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users (id),
-        UNIQUE(user_id, type, name)
     )
     ''')
     
@@ -83,17 +53,16 @@ def init_db():
     )
     ''')
     
-    # Índices para categorias
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_categories_user_type ON categories(user_id, type);")
+    # Índices
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_transactions_user_date ON transactions(user_id, date);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_transactions_user_type ON transactions(user_id, type);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_goals_user_status ON financial_goals(user_id, status);")
     
     conn.commit()
     conn.close()
 
 def get_db_connection():
-    """Retorna uma conexão com o banco de dados com chaves estrangeiras ativas"""
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        conn.execute("PRAGMA foreign_keys = ON;")
-    except Exception:
-        pass
+    """Retorna uma conexão com o banco de dados"""
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.execute("PRAGMA foreign_keys = ON;")
     return conn

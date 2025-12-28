@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Script de monitoramento de performance do Supabase
-Verifica queries lentas, uso de índices e otimizações
 """
 
 from src.config.supabase_client import get_supabase_client
@@ -45,7 +44,7 @@ class SupabaseMonitor:
         print("\n📊 Tamanhos das Tabelas")
         print("=" * 30)
         
-        tables = ["profiles", "transactions", "financial_goals", "ml_predictions"]
+        tables = ["profiles", "transactions", "financial_goals"]
         
         for table in tables:
             try:
@@ -65,7 +64,6 @@ class SupabaseMonitor:
         
         print("\n💡 Recomendações:")
         print("- Banco vazio: Crie um usuário e adicione dados de teste")
-        print("- Execute optimizations.sql APENAS após ter dados")
         print("- Performance atual: Aceitável para banco vazio")
 
 if __name__ == "__main__":

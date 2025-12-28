@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-Script de validação final do Fin-Assist PRO
-Verifica se todas as melhorias foram implementadas corretamente
+Script de validação do projeto Fin-Assist PRO
 """
 
 import os
 import sys
 from pathlib import Path
 
-def check_security_files():
-    """Verifica arquivos de segurança"""
+def check_essential_files():
+    """Verifica arquivos essenciais"""
     required_files = [
-        'src/utils/security.py',
-        'SECURITY.md',
-        '.env.example',
-        '.gitignore'
+        'main.py',
+        'requirements.txt',
+        '.env',
+        'src/config/settings.py',
+        'src/config/supabase_client.py'
     ]
     
     missing = []
@@ -41,21 +41,6 @@ def check_environment_config():
     
     return issues
 
-def check_test_files():
-    """Verifica arquivos de teste"""
-    test_files = [
-        'tests/test_security.py',
-        'tests/test_controllers.py',
-        'tests/test_cache.py'
-    ]
-    
-    missing = []
-    for file in test_files:
-        if not Path(file).exists():
-            missing.append(file)
-    
-    return missing
-
 def check_imports():
     """Verifica imports críticos"""
     try:
@@ -67,39 +52,29 @@ def check_imports():
 
 def main():
     """Função principal de validação"""
-    print("🔍 Validando implementações do Fin-Assist PRO...")
+    print("🔍 Validando projeto Fin-Assist PRO...")
     print("=" * 50)
     
     all_good = True
     
-    # Verifica arquivos de segurança
-    missing_security = check_security_files()
-    if missing_security:
-        print("❌ Arquivos de segurança faltando:")
-        for file in missing_security:
+    # Verifica arquivos essenciais
+    missing_files = check_essential_files()
+    if missing_files:
+        print("❌ Arquivos essenciais faltando:")
+        for file in missing_files:
             print(f"   - {file}")
         all_good = False
     else:
-        print("✅ Arquivos de segurança OK")
+        print("✅ Arquivos essenciais OK")
     
     # Verifica configuração
     env_issues = check_environment_config()
     if env_issues:
-        print("⚠️  Problemas de configuração:")
+        print("⚠️ Problemas de configuração:")
         for issue in env_issues:
             print(f"   - {issue}")
     else:
         print("✅ Configuração de ambiente OK")
-    
-    # Verifica testes
-    missing_tests = check_test_files()
-    if missing_tests:
-        print("❌ Arquivos de teste faltando:")
-        for file in missing_tests:
-            print(f"   - {file}")
-        all_good = False
-    else:
-        print("✅ Arquivos de teste OK")
     
     # Verifica imports
     import_issues = check_imports()
@@ -113,13 +88,12 @@ def main():
     
     print("\n" + "=" * 50)
     if all_good:
-        print("🎉 Todas as melhorias foram implementadas com sucesso!")
+        print("🎉 Projeto validado com sucesso!")
         print("\n📋 Próximos passos:")
-        print("1. Configure suas credenciais no .env")
-        print("2. Execute: python run_tests.py")
-        print("3. Execute: python main.py")
+        print("1. Execute: python run_tests.py")
+        print("2. Execute: python main.py")
     else:
-        print("⚠️  Algumas implementações precisam de atenção")
+        print("⚠️ Algumas validações falharam")
     
     return 0 if all_good else 1
 

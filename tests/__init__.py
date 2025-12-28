@@ -1,1 +1,1 @@
-# Testes para o projeto Fin-Assist
+# Testes do Fin-Assist PRO

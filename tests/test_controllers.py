@@ -20,11 +20,9 @@ class TestControllers(unittest.TestCase):
         """Testa validação de transações"""
         controller = TransactionController(self.mock_user)
         
-        # Teste com dados inválidos
         result = controller.add_transaction("invalid_type", "Food", 100, "Test")
         self.assertFalse(result)
         
-        # Teste com valor negativo
         result = controller.add_transaction("expense", "Food", -100, "Test")
         self.assertFalse(result)
     
@@ -33,11 +31,9 @@ class TestControllers(unittest.TestCase):
         """Testa validação de autenticação"""
         controller = AuthController()
         
-        # Email inválido
         result = controller.sign_in("invalid-email", "password123")
         self.assertFalse(result["success"])
         
-        # Senha muito curta
         result = controller.sign_in("test@example.com", "123")
         self.assertFalse(result["success"])
 

@@ -1,0 +1,11 @@
+{
+    "editor.defaultFormatter": "formulahendry.auto-rename-tag",
+    "editor.fontFamily": "Consolas, 'Courier New', monospace",
+    "editor.wordWrap": "off",
+    "editor.formatOnPaste": false,
+    "editor.mouseWheelZoom": false,
+    "editor.accessibilitySupport": "auto",
+    "editor.allowVariableFontsInAccessibilityMode": false,
+    "editor.autoIndentOnPaste": true,
+    "editor.autoSurround": "brackets"
+}

@@ -61,15 +61,23 @@ class GoalController:
                 'target_amount': float(target_amount),
                 'deadline': deadline
             }
-            self.supabase.table('financial_goals').update(data).eq('id', goal_id).execute()
+            # Verifica ownership antes de atualizar
+            self.supabase.table('financial_goals').update(data)\
+                .eq('id', goal_id)\
+                .eq('user_id', self.user.id)\
+                .execute()
             return True
         except Exception as e:
             self.logger.error(f"Erro atualizar meta: {e}")
             return False
-            
+
     def delete_goal(self, goal_id):
         try:
-            self.supabase.table('financial_goals').delete().eq('id', goal_id).execute()
+            # Verifica ownership antes de deletar
+            self.supabase.table('financial_goals').delete()\
+                .eq('id', goal_id)\
+                .eq('user_id', self.user.id)\
+                .execute()
             return True
         except Exception as e:
             self.logger.error(f"Erro deletar meta: {e}")

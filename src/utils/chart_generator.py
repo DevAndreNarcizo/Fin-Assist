@@ -118,8 +118,13 @@ class ChartGenerator:
         if pie_canvas:
             pie_canvas.get_tk_widget().grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
         else:
-            ctk.CTkLabel(chart_content, text="Sem dados para exibir o gráfico do mês.", 
-                        font=("Roboto", 14), text_color="#fff").grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+            empty_frame = ctk.CTkFrame(chart_content, fg_color="transparent")
+            empty_frame.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+            ctk.CTkLabel(empty_frame, text="📊", font=("TkDefaultFont", 48), text_color="#444").pack(pady=(30, 5))
+            ctk.CTkLabel(empty_frame, text="Sem transações no mês atual",
+                         font=("Roboto", 14), text_color="#888").pack()
+            ctk.CTkLabel(empty_frame, text="Adicione transações para ver os gráficos.",
+                         font=("Roboto", 11), text_color="#555").pack()
         
         # Ranking de gastos
         ranking_frame = self.create_expense_ranking(transactions, chart_content)

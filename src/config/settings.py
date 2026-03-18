@@ -21,7 +21,7 @@ DATABASE_PATH = DATABASE_DIR / "fin_assist.db"
 
 # Configurações da aplicação
 APP_NAME = "Fin-Assist"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.8.0"
 APP_AUTHOR = "André"
 
 # Configurações de UI

@@ -5,7 +5,7 @@ from src.utils.cache import app_cache, QueryOptimizer, cached_operation
 from src.controllers.ml_controller import MLController
 from datetime import datetime
 from typing import Optional, List, Dict
-import asyncio
+import pandas as pd
 import threading
 
 class TransactionController:
@@ -127,25 +127,49 @@ class TransactionController:
                 .eq("id", trans_id)\
                 .eq("user_id", self.user.id)\
                 .execute()
+            # Invalida cache após deleção
+            app_cache.invalidate(f"transactions_{self.user.id}")
+            app_cache.invalidate(f"balance_{self.user.id}")
+            self.logger.info(f"Transação {trans_id} deletada")
             return True
         except Exception as e:
             self.logger.error(f"Erro deletar: {e}")
             return False
 
-    def update_transaction(self, trans_id, type, category, subcategory, amount, description, date) -> bool:
+    def update_transaction(self, trans_id: str, type: str, category: str, subcategory: str, amount: float, description: str, date: str) -> bool:
         try:
+            # Validações antes de atualizar
+            if not InputSanitizer.validate_transaction_type(type):
+                self.logger.error(f"Tipo inválido na atualização: {type}")
+                return False
+
+            is_valid_amount, amount_msg = SecurityValidator.validate_amount(amount)
+            if not is_valid_amount:
+                self.logger.error(f"Valor inválido na atualização: {amount_msg}")
+                return False
+
+            if date:
+                is_valid_date, date_msg = SecurityValidator.validate_date(date)
+                if not is_valid_date:
+                    self.logger.error(f"Data inválida na atualização: {date_msg}")
+                    return False
+
             data = {
                 "type": type,
-                "category": category,
-                "subcategory": subcategory,
+                "category": SecurityValidator.sanitize_string(category, 50),
+                "subcategory": SecurityValidator.sanitize_string(subcategory or "", 100),
                 "amount": float(amount),
-                "description": description,
+                "description": SecurityValidator.sanitize_string(description or "", 200),
                 "date": date
             }
             self.supabase.table("transactions").update(data)\
                 .eq("id", trans_id)\
                 .eq("user_id", self.user.id)\
                 .execute()
+            # Invalida cache após atualização
+            app_cache.invalidate(f"transactions_{self.user.id}")
+            app_cache.invalidate(f"balance_{self.user.id}")
+            self.logger.info(f"Transação {trans_id} atualizada")
             return True
         except Exception as e:
             self.logger.error(f"Erro atualizar: {e}")

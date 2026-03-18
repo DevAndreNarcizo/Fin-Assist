@@ -1,13 +1,22 @@
 import os
-import google.generativeai as genai
-from dotenv import load_dotenv
 import json
+from pathlib import Path
 from datetime import datetime, timedelta
+from google import genai
+from google.genai import types as genai_types
+from dotenv import load_dotenv
 from src.utils.logger import get_controller_logger
-from src.utils.message_utils import MessageUtils
 from src.utils.security import rate_limiter, SecurityValidator
-from src.utils.cache import app_cache, cached_operation
+from src.utils.cache import app_cache
 from src.config.settings import AI_ENABLED
+
+# Carrega respostas fallback do JSON externo
+_RESPONSES_PATH = Path(__file__).parent.parent / "config" / "chatbot_responses.json"
+try:
+    with open(_RESPONSES_PATH, encoding="utf-8") as _f:
+        _FALLBACK_RESPONSES: dict = json.load(_f)
+except Exception:
+    _FALLBACK_RESPONSES: dict = {}
 
 class ChatbotController:
     def __init__(self, user=None, transaction_controller=None, goal_controller=None):
@@ -30,21 +39,11 @@ class ChatbotController:
             return
         
         try:
-            genai.configure(api_key=self.api_key)
-            
-            # Modelo atualizado e mais rápido
-            self.model = genai.GenerativeModel('gemini-1.5-flash')
-            
-            # Teste simples sem gerar conteúdo complexo
-            try:
-                # Apenas configura, não testa (evita travamento)
-                self.chat = self.model.start_chat(history=[])
-                self.api_available = True
-                self.logger.info("Gemini API configurada com sucesso")
-            except Exception as test_error:
-                self.logger.warning(f"Gemini configurado mas teste falhou: {test_error}")
-                self.api_available = False
-            
+            self.client = genai.Client(api_key=self.api_key)
+            self._model_name = "gemini-2.0-flash"
+            self.chat = None  # será criado por sessão
+            self.api_available = True
+            self.logger.info("Gemini API configurada com sucesso")
         except Exception as e:
             self.logger.error(f"Erro ao configurar Gemini: {e}")
             self.api_available = False
@@ -157,43 +156,44 @@ Responda sempre em português brasileiro, seja objetivo, prático e use análise
         """Coleta dados financeiros do usuário para personalizar as respostas"""
         if not self.transaction_controller or not self.goal_controller:
             return "Dados financeiros não disponíveis."
-        
+
         try:
             # Busca transações dos últimos 3 meses
             three_months_ago = (datetime.now() - timedelta(days=90)).strftime('%Y-%m-%d')
             transactions = self.transaction_controller.get_transactions(start_date=three_months_ago)
-            
-            # Calcula totais
-            total_income = sum(t[5] for t in transactions if t[2] == 'income')
-            total_expenses = sum(t[5] for t in transactions if t[2] == 'expense')
-            total_investments = sum(t[5] for t in transactions if t[2] == 'investment')
+
+            # Supabase retorna lista de dicts; acesso por chave, não por índice
+            total_income = sum(float(t.get('amount', 0) or 0) for t in transactions if t.get('type') == 'income')
+            total_expenses = sum(float(t.get('amount', 0) or 0) for t in transactions if t.get('type') == 'expense')
+            total_investments = sum(float(t.get('amount', 0) or 0) for t in transactions if t.get('type') == 'investment')
             balance = total_income - total_expenses
-            
+
             # Busca metas
             goals = self.goal_controller.get_goals()
-            active_goals = [g for g in goals if g[6] == 'active']
-            
+            active_goals = [g for g in goals if g.get('status') == 'active']
+
             # Categorias de gastos mais frequentes
-            expense_categories = {}
+            expense_categories: dict = {}
             for t in transactions:
-                if t[2] == 'expense':
-                    cat = t[3]
-                    expense_categories[cat] = expense_categories.get(cat, 0) + t[5]
-            
+                if t.get('type') == 'expense':
+                    cat = t.get('category', 'Outros')
+                    expense_categories[cat] = expense_categories.get(cat, 0) + float(t.get('amount', 0) or 0)
+
             top_expenses = sorted(expense_categories.items(), key=lambda x: x[1], reverse=True)[:5]
-            
-            return f"""
-DADOS FINANCEIROS ATUAIS (últimos 3 meses):
-- Receitas: R$ {total_income:.2f}
-- Despesas: R$ {total_expenses:.2f}
-- Investimentos: R$ {total_investments:.2f}
-- Saldo: R$ {balance:.2f}
-- Principais gastos: {', '.join([f"{cat} (R$ {val:.2f})" for cat, val in top_expenses])}
-- Metas ativas: {len(active_goals)} metas
-- Status: {'Positivo' if balance > 0 else 'Negativo'}
-"""
+
+            return (
+                f"DADOS FINANCEIROS ATUAIS (últimos 3 meses):\n"
+                f"- Receitas: R$ {total_income:.2f}\n"
+                f"- Despesas: R$ {total_expenses:.2f}\n"
+                f"- Investimentos: R$ {total_investments:.2f}\n"
+                f"- Saldo: R$ {balance:.2f}\n"
+                f"- Principais gastos: {', '.join([f'{cat} (R$ {val:.2f})' for cat, val in top_expenses]) or 'Nenhum'}\n"
+                f"- Metas ativas: {len(active_goals)} metas\n"
+                f"- Status: {'Positivo' if balance > 0 else 'Negativo'}\n"
+            )
         except Exception as e:
-            return f"Erro ao obter dados: {str(e)}"
+            self.logger.error(f"Erro ao obter dados financeiros do usuário: {e}")
+            return "Dados financeiros não disponíveis no momento."
     
     def get_response(self, message):
         """Obtém resposta com rate limiting e validação"""
@@ -209,8 +209,10 @@ DADOS FINANCEIROS ATUAIS (últimos 3 meses):
             return "Por favor, digite uma pergunta válida."
         
         # Usa Gemini se disponível e configurado
-        if AI_ENABLED and self.api_available and self.chat:
+        if AI_ENABLED and self.api_available:
             try:
+                if self.chat is None:
+                    self.chat = self.client.chats.create(model=self._model_name)
                 context_message = f"""
 Dados financeiros atuais do usuário:
 {self._get_user_financial_data()}
@@ -219,7 +221,7 @@ MENSAGEM DO USUÁRIO: "{message}"
 
 Responda de forma clara e objetiva sobre finanças.
 """
-                
+
                 response = self.chat.send_message(context_message)
                 self.logger.info("Resposta do Gemini gerada")
                 return self._format_response_with_line_breaks(response.text)
@@ -363,71 +365,28 @@ Responda de forma clara e objetiva sobre finanças.
         return self._get_contextual_response(message)
     
     def _get_fallback_response(self, message, topic=None):
-        """Respostas quando o Gemini não está disponível - Conhecimento financeiro completo"""
-        message_lower = message.lower()
-        
-        # Se tópico foi identificado pelo sistema inteligente, retorna resposta específica
-        if topic == 'economia':
-            return """💰 **Estratégias Práticas para Economizar:**\n\n**1. Orçamento Inteligente (Regra 50/30/20):**\n- 50% para necessidades (moradia, alimentação, transporte)\n- 30% para desejos (lazer, compras)\n- 20% para poupança e investimentos\n\n**2. Técnicas de Compras:**\n- Lista de compras (evita compras por impulso)\n- Compare preços (apps: Zoom, Buscapé, Compare It)\n- Compre em quantidade (marcas próprias)\n- Use cupons e cashback\n\n**3. Negociação Ativa:**\n- Renegocie contas (energia, telefone, internet)\n- Negocie dívidas (até 70% de desconto)\n- Peça desconto à vista\n\n**4. Redução de Custos Fixos:**\n- Elimine assinaturas não usadas\n- Otimize uso de energia e água\n- Use transporte público ou carona\n\n**5. Reserva de Emergência:**\n- Objetivo: 6-12 meses de gastos\n- Mantenha em Tesouro Selic (liquidez)\n\nQuer que eu analise seus gastos específicos para dicas personalizadas?"""
-        
-        elif topic == 'investimentos':
-            return """📈 **Guia Completo de Investimentos:**\n\n**RENDA FIXA (Conservador a Moderado):**\n\n1. **Tesouro Direto** (Isento de custos, seguro):\n   - Selic: Liquidez diária, ~10% a.a.\n   - IPCA+: Proteção inflação, prazo longo\n   - Prefixado: Taxa fixa conhecida\n\n2. **CDB** (Certificado de Depósito Bancário):\n   - CDB 100-110% CDI: Rentabilidade similar Selic\n   - Liquidez variável (verificar antes)\n   - Proteção FGC até R$ 250.000\n\n3. **LCI/LCA** (Letras de Crédito):\n   - Isento de IR para pessoa física\n   - Prazo mínimo geralmente 90 dias\n   - Boa para valores maiores\n\n**RENDA VARIÁVEL (Moderado a Arrojado):**\n\n1. **Fundos Imobiliários (FIIs):**\n   - Renda passiva mensal\n   - Diversificação imobiliária\n   - Isento de IR até R$ 20.000/mês\n   - Risco médio\n\n2. **Ações e ETFs:**\n   - Blue chips: Empresas sólidas e estáveis\n   - ETFs: Diversificação automática\n   - Risco alto, rentabilidade variável\n\n3. **Fundos de Investimento:**\n   - Multimercado: Estratégia diversificada\n   - Fundos DI: Segurança com melhor rentabilidade\n   - Taxa de administração: Atenção!\n\n**ESTRATÉGIA RECOMENDADA:**\n- Inicie com 70% Renda Fixa + 30% Renda Variável\n- Diversifique sempre\n- Invista mensalmente (média de preço)\n- Foque no longo prazo (5+ anos)\n\nQual seu perfil e objetivo de investimento?"""
-        
-        elif topic == 'dividas':
-            return """🚨 **Plano Prático para Eliminar Dívidas:**\n\n**PASSO 1 - DIAGNÓSTICO COMPLETO:**\n\n1. Liste TODAS as dívidas:\n   - Valor total, taxa de juros, prazo\n   - Cartão: geralmente 300-400% a.a. (MAIS URGENTE!)\n   - Cheque especial: 150-200% a.a.\n   - Empréstimo pessoal: 40-80% a.a.\n\n2. Calcule o custo real:\n   - Dívida de R$ 1.000 no cartão = R$ 3.000 em 1 ano\n\n**PASSO 2 - NEGOCIAÇÃO AGRESSIVA:**\n\n1. **Cartão de Crédito:**\n   - Ligue para banco/operadora\n   - Negocie desconto de 40-70% à vista\n   - Ou negocie parcelamento sem juros (se possível)\n\n2. **Outras Dívidas:**\n   - Renegocie taxas e prazos\n   - Use linha de crédito mais barata para quitar mais cara\n\n**PASSO 3 - ESTRATÉGIAS DE PAGAMENTO:**\n\n**Método Avalanche (Recomendado):**\n1. Pague mínimo de todas\n2. Use todo dinheiro extra na dívida com MAIOR taxa\n3. Continue até quitar todas\n\n**Método Bola de Neve (Motivacional):**\n1. Pague a MENOR dívida primeiro\n2. Use o dinheiro liberado na próxima menor\n3. Cria momentum psicológico\n\n**PASSO 4 - CORTE RADICAL DE GASTOS:**\n- Elimine supérfluos temporariamente\n- Negocie todas as contas fixas\n- Gere renda extra (venda, freelance, bico)\n\n**PASSO 5 - PREVENÇÃO:**\n- Após quitar, construa reserva de emergência\n- Use cartão apenas se puder pagar à vista\n- Evite parcelamentos desnecessários\n\nPosso ajudar a criar um plano específico com seus valores?"""
-        
-        elif topic == 'metas':
-            return """🎯 **Planejamento de Metas Financeiras (Método SMART):**\n\n**ELEMENTOS SMART:**\n\n1. **S - ESPECÍFICA:**\n   - Ruim: "Quero juntar dinheiro"\n   - Bom: "Quero comprar um carro usado de R$ 40.000"\n\n2. **M - MENSURÁVEL:**\n   - Defina valor exato\n   - Acompanhe progresso mensalmente\n\n3. **A - ATINGÍVEL:**\n   - Baseie na sua renda real\n   - Exemplo: Ganha R$ 5.000/mês? Economize R$ 1.000/mês (20%)\n\n4. **R - RELEVANTE:**\n   - Deve ser importante para você\n   - Alinhado com seus valores\n\n5. **T - TEMPORAL:**\n   - Defina prazo realista\n   - Exemplo: "Em 40 meses" (R$ 40.000 ÷ R$ 1.000)\n\n**ESTRATÉGIA DE IMPLEMENTAÇÃO:**\n\n1. **Calcule o necessário mensalmente:**\n   Meta ÷ Prazo (meses) = Valor mensal\n\n2. **Automatize:**\n   - Configure débito automático para investimento\n   - "Pague a si mesmo primeiro"\n\n3. **Escolha o investimento adequado:**\n   - Meta < 1 ano: Tesouro Selic ou CDB\n   - Meta 1-5 anos: CDB ou FIIs\n   - Meta 5+ anos: Ações ou previdência\n\n4. **Acompanhe e ajuste:**\n   - Revise mensalmente\n   - Ajuste se necessário (renda mudou)\n\n**EXEMPLO PRÁTICO:**\nMeta: R$ 30.000 em 2 anos (24 meses)\nEconomia necessária: R$ 1.250/mês\nInvestimento: CDB 110% CDI (estimado 11% a.a.)\nResultado: Pode economizar R$ 1.000/mês e atingir a meta!\n\nQual sua meta? Posso calcular o plano específico!"""
-        
-        elif topic == 'reserva':
-            return """🛡️ **Reserva de Emergência - Guia Completo:**\n\n**POR QUE TER RESERVA?**\n- Cobre imprevistos sem usar cartão de crédito\n- Evita endividamento em momentos difíceis\n- Dá tranquilidade e segurança financeira\n\n**QUANTO GUARDAR?**\n- **Mínimo**: 3 meses de gastos essenciais\n- **Ideal**: 6 meses de todos os gastos\n- **Recomendado para autônomos**: 12 meses\n\n**EXEMPLO PRÁTICO:**\nGastos mensais: R$ 3.000\nReserva ideal: R$ 18.000 (6 meses)\n\n**ONDE GUARDAR?**\n- **Tesouro Selic**: Melhor opção (liquidez diária + rendimento)\n- **CDB com liquidez diária**: Alternativa similar\n- **NÃO**: Poupança (rendimento muito baixo)\n- **NÃO**: Ações ou FIIs (pode perder valor quando precisar)\n\n**COMO ACUMULAR?**\n1. Defina a meta (ex: R$ 18.000)\n2. Calcule mensalidade (ex: R$ 500/mês = 36 meses)\n3. Automatize transferência para investimento\n4. Use para IMPREVISTOS apenas (não para compras planejadas)\n\n**QUANDO USAR?**\n✓ Desemprego temporário\n✓ Emergência médica\n✓ Reparo urgente em casa/carro\n✗ Compras planejadas\n✗ Viagens\n✗ Investimentos\n\nJá tem sua reserva? Qual seu objetivo?"""
-        
-        elif topic == 'aposentadoria':
-            return """🏖️ **Planejamento para Aposentadoria:**\n\n**REALIDADE BRASILEIRA:**\n- INSS paga em média R$ 1.600/mês (muito baixo!)\n- Você precisa complementar sua renda\n- Quanto antes começar, melhor (juros compostos)\n\n**CALCULE SUA NECESSIDADE:**\n\n1. **Renda desejada na aposentadoria:**\n   - Exemplo: R$ 5.000/mês\n\n2. **Quanto o INSS cobre:**\n   - Exemplo: R$ 1.600/mês\n\n3. **Falta complementar:**\n   - Exemplo: R$ 3.400/mês\n\n4. **Capital necessário (regra dos 4%):**\n   - R$ 3.400 × 12 = R$ 40.800/ano\n   - R$ 40.800 ÷ 0,04 = R$ 1.020.000 (capital necessário)\n\n**ONDE INVESTIR:**\n\n**Longo Prazo (20+ anos):**\n- Previdência Privada (PGBL/VGBL): Dedução de IR\n- Ações: Maior rentabilidade histórica\n- FIIs: Renda passiva crescente\n\n**Médio Prazo (10-20 anos):**\n- Previdência Privada + Tesouro IPCA+\n- Combinação renda fixa + variável\n\n**ESTRATÉGIA RECOMENDADA:**\n1. Comece cedo (aos 25-30 anos)\n2. Invista 15-20% da renda mensalmente\n3. Use previdência privada para dedução de IR\n4. Diversifique: 60% ações/FIIs + 40% renda fixa\n\n**EXEMPLO:**\nInvestindo R$ 1.000/mês por 30 anos a 10% a.a.:\nResultado: ~R$ 2.200.000 (juros compostos!)\n\nQual sua idade e quanto já está investindo?"""
-        
-        elif topic == 'orcamento':
-            return """📋 **Criação de Orçamento Pessoal:**\n\n**MÉTODO 50/30/20 (Recomendado):**\n\n**50% - NECESSIDADES:**\n- Moradia (aluguel/hipoteca)\n- Alimentação\n- Transporte\n- Saúde\n- Educação\n- Contas básicas\n\n**30% - DESEJOS:**\n- Lazer\n- Compras\n- Restaurantes\n- Viagens\n- Assinaturas\n\n**20% - POUPANÇA E INVESTIMENTOS:**\n- Reserva de emergência\n- Investimentos\n- Pagamento de dívidas extra\n\n**EXEMPLO (Renda R$ 5.000):**\n- Necessidades: R$ 2.500\n- Desejos: R$ 1.500\n- Poupança/Investimentos: R$ 1.000\n\n**COMO CONTROLAR:**\n\n1. **Anote TODOS os gastos (30 dias):**\n   - Use app (GuiaBolso, Mobills) ou planilha\n   - Não esqueça pequenos gastos\n\n2. **Categorize:**\n   - Alimentação, transporte, moradia, etc.\n\n3. **Identifique vazamentos:**\n   - Onde está gastando mais?\n   - Quais gastos são desnecessários?\n\n4. **Ajuste:**\n   - Reduza desejos se necessário\n   - Otimize necessidades\n\n5. **Monitore mensalmente:**\n   - Revise e ajuste\n\n**FERRAMENTAS:**\n- Apps: GuiaBolso, Mobills, Organizze\n- Planilha Excel/Google Sheets\n- Este aplicativo Fin-Assist!\n\nQuer que eu analise seus dados para criar orçamento personalizado?"""
-        
-        elif topic == 'inflacao':
-            return """📊 **Entendendo Inflação e Economia:**\n\n**O QUE É INFLAÇÃO (IPCA)?**\n- Aumento geral dos preços ao longo do tempo\n- Reduz poder de compra do dinheiro\n- Meta do Brasil: ~3-4,5% ao ano\n\n**IMPACTO PRÁTICO:**\n- R$ 1.000 hoje ≠ R$ 1.000 em 1 ano\n- Se inflação = 5%, precisa de R$ 1.050 para comprar o mesmo\n- Seu dinheiro "perde valor" na poupança\n\n**SELIC (Taxa Básica de Juros):**\n- Define juros da economia\n- Impacta: empréstimos, investimentos, poupança\n- Quando sobe: investimentos rendem mais, empréstimos ficam caros\n\n**COMO SE PROTEGER:**\n\n**1. Investimentos Indexados à Inflação:**\n- **Tesouro IPCA+**: Proteção total contra inflação\n- **Exemplo**: IPCA+ 6% = se inflação 5%, ganha 11% a.a.\n\n**2. Evitar:**\n- Poupança (rendimento abaixo da inflação)\n- Dinheiro parado\n- Sem investimentos\n\n**3. Estratégia:**\n- **Curto prazo**: Tesouro Selic (acompanha juros)\n- **Longo prazo**: Tesouro IPCA+ (proteção inflação)\n- **Diversificação**: Não coloque tudo em um lugar\n\n**RENTABILIDADE REAL vs. NOMINAL:**\n- **Nominal**: Valor bruto (ex: 12% a.a.)\n- **Real**: Descontando inflação (ex: 12% - 5% = 7% real)\n- **Foque no real!**\n\n**EM CRISES:**\n- Mantenha reserva de emergência\n- Não entre em pânico (não venda tudo)\n- Continue investindo (preços baixos = oportunidades)\n- Diversifique sempre\n\nQuer entender melhor algum investimento específico?"""
-        
-        elif topic == 'impostos':
-            return """📑 **Impostos sobre Investimentos:**\n\n**IMPOSTO DE RENDA (IR):**\n\n**Renda Fixa:**\n- **Até 180 dias**: 22,5% de IR\n- **181-360 dias**: 20%\n- **361-720 dias**: 17,5%\n- **Acima de 720 dias**: 15%\n- **Exemplo**: Resgate em 2 anos = 15% de IR\n\n**Renda Variável:**\n- **Ações/FIIs**: 15% sobre lucro (vendas acima de R$ 20k/mês)\n- **Isento**: Vendas até R$ 20.000/mês em ações\n- **FIIs**: Dividendos isentos até R$ 20k/mês\n\n**TESOURO DIRETO:**\n- Mesma tabela regressiva da renda fixa\n- Maior prazo = menos imposto\n\n**LCI/LCA:**\n- **ISENTO de IR** para pessoa física\n- Excelente para valores maiores\n\n**COMO OTIMIZAR TRIBUTAÇÃO:**\n\n1. **Previdência Privada (PGBL/VGBL):**\n   - Dedução até 12% da renda tributável no IR\n   - Imposto só na hora de resgatar\n   - Melhor para quem declara IR completo\n\n2. **Invista em LCI/LCA:**\n   - Isento de IR\n   - Ótima alternativa ao CDB\n\n3. **Segure investimentos (+720 dias):**\n   - IR cai para 15% na renda fixa\n\n4. **Dividendos de FIIs:**\n   - Isentos até R$ 20k/mês\n   - Estratégia de renda passiva\n\n**DICA DE OURO:**\nInvista sempre pensando no líquido (após impostos)!\n\n**Exemplo:**\n- CDB 100% CDI com 15% IR = 8,5% líquido\n- LCI 95% CDI isento = 9,5% líquido (melhor!)\n\nTem dúvidas sobre algum investimento específico?"""
-        
-        elif topic == 'seguranca':
-            return """🔒 **Segurança e Proteção Financeira:**\n\n**1. RESERVA DE EMERGÊNCIA:**\n- Primeira linha de defesa\n- 6 meses de gastos\n- Em investimento seguro e líquido\n\n**2. DIVERSIFICAÇÃO:**\n- Não coloque tudo em um investimento\n- Distribua entre diferentes ativos\n- "Não ponha todos os ovos na mesma cesta"\n\n**3. PROTEÇÃO FGC (Fundo Garantidor de Crédito):**\n- Garante até R$ 250.000 por CPF e instituição\n- Cobre: CDB, LCI, LCA, poupança\n- **NÃO cobre**: Ações, FIIs, tesouro direto\n\n**4. SEGUROS ESSENCIAIS:**\n- **Seguro de vida**: Se tem dependentes\n- **Seguro saúde**: Evita gastos altos inesperados\n- **Seguro residencial**: Proteção do patrimônio\n\n**5. GESTÃO DE RISCO:**\n\n**Conservador**:\n- 90% Renda Fixa (CDB, Tesouro)\n- 10% Renda Variável (FIIs)\n\n**Moderado**:\n- 60% Renda Fixa\n- 40% Renda Variável (Ações + FIIs)\n\n**Arrojado**:\n- 30% Renda Fixa\n- 70% Renda Variável\n\n**6. FRAUDES - CUIDADOS:**\n- Não compartilhe senhas\n- Use apps oficiais de bancos\n- Desconfie de "oportunidades" muito boas\n- Pesquise antes de investir\n\n**7. MONITORAMENTO:**\n- Acompanhe seus investimentos regularmente\n- Revise sua estratégia anualmente\n- Ajuste conforme mudanças na vida\n\nEstá com alguma preocupação específica sobre segurança financeira?"""
-        
-        # Se não houver tópico específico, tenta detectar pela mensagem diretamente
-        # (fallback para quando o sistema inteligente não identificou tópico)
-        if any(word in message_lower for word in ['economizar', 'gastar menos', 'poupar', 'economia', 'reduzir gastos', 'cortar gastos', 'guardar', 'juntar dinheiro', 'sobrar']):
-            return """💰 **Estratégias Práticas para Economizar:**\n\n**1. Orçamento Inteligente (Regra 50/30/20):**\n- 50% para necessidades (moradia, alimentação, transporte)\n- 30% para desejos (lazer, compras)\n- 20% para poupança e investimentos\n\n**2. Técnicas de Compras:**\n- Lista de compras (evita compras por impulso)\n- Compare preços (apps: Zoom, Buscapé, Compare It)\n- Compre em quantidade (marcas próprias)\n- Use cupons e cashback\n\n**3. Negociação Ativa:**\n- Renegocie contas (energia, telefone, internet)\n- Negocie dívidas (até 70% de desconto)\n- Peça desconto à vista\n\n**4. Redução de Custos Fixos:**\n- Elimine assinaturas não usadas\n- Otimize uso de energia e água\n- Use transporte público ou carona\n\n**5. Reserva de Emergência:**\n- Objetivo: 6-12 meses de gastos\n- Mantenha em Tesouro Selic (liquidez)\n\nQuer que eu analise seus gastos específicos para dicas personalizadas?"""
-        
-        elif any(word in message_lower for word in ['investir', 'investimento', 'renda fixa', 'renda variável', 'onde investir', 'melhor investimento', 'carteira', 'cdb', 'tesouro', 'ações', 'fiis', 'aplicar']):
-            return """📈 **Guia Completo de Investimentos:**\n\n**RENDA FIXA (Conservador a Moderado):**\n\n1. **Tesouro Direto** (Isento de custos, seguro):\n   - Selic: Liquidez diária, ~10% a.a.\n   - IPCA+: Proteção inflação, prazo longo\n   - Prefixado: Taxa fixa conhecida\n\n2. **CDB** (Certificado de Depósito Bancário):\n   - CDB 100-110% CDI: Rentabilidade similar Selic\n   - Liquidez variável (verificar antes)\n   - Proteção FGC até R$ 250.000\n\n3. **LCI/LCA** (Letras de Crédito):\n   - Isento de IR para pessoa física\n   - Prazo mínimo geralmente 90 dias\n   - Boa para valores maiores\n\n**RENDA VARIÁVEL (Moderado a Arrojado):**\n\n1. **Fundos Imobiliários (FIIs):**\n   - Renda passiva mensal\n   - Diversificação imobiliária\n   - Isento de IR até R$ 20.000/mês\n   - Risco médio\n\n2. **Ações e ETFs:**\n   - Blue chips: Empresas sólidas e estáveis\n   - ETFs: Diversificação automática\n   - Risco alto, rentabilidade variável\n\n3. **Fundos de Investimento:**\n   - Multimercado: Estratégia diversificada\n   - Fundos DI: Segurança com melhor rentabilidade\n   - Taxa de administração: Atenção!\n\n**ESTRATÉGIA RECOMENDADA:**\n- Inicie com 70% Renda Fixa + 30% Renda Variável\n- Diversifique sempre\n- Invista mensalmente (média de preço)\n- Foque no longo prazo (5+ anos)\n\nQual seu perfil e objetivo de investimento?"""
-        
-        elif any(word in message_lower for word in ['dívida', 'negativo', 'sair', 'endividado', 'quitar', 'pagar dívidas', 'cartão de crédito', 'cheque especial', 'empréstimo']):
-            return """🚨 **Plano Prático para Eliminar Dívidas:**\n\n**PASSO 1 - DIAGNÓSTICO COMPLETO:**\n\n1. Liste TODAS as dívidas:\n   - Valor total, taxa de juros, prazo\n   - Cartão: geralmente 300-400% a.a. (MAIS URGENTE!)\n   - Cheque especial: 150-200% a.a.\n   - Empréstimo pessoal: 40-80% a.a.\n\n2. Calcule o custo real:\n   - Dívida de R$ 1.000 no cartão = R$ 3.000 em 1 ano\n\n**PASSO 2 - NEGOCIAÇÃO AGRESSIVA:**\n\n1. **Cartão de Crédito:**\n   - Ligue para banco/operadora\n   - Negocie desconto de 40-70% à vista\n   - Ou negocie parcelamento sem juros (se possível)\n\n2. **Outras Dívidas:**\n   - Renegocie taxas e prazos\n   - Use linha de crédito mais barata para quitar mais cara\n\n**PASSO 3 - ESTRATÉGIAS DE PAGAMENTO:**\n\n**Método Avalanche (Recomendado):**\n1. Pague mínimo de todas\n2. Use todo dinheiro extra na dívida com MAIOR taxa\n3. Continue até quitar todas\n\n**Método Bola de Neve (Motivacional):**\n1. Pague a MENOR dívida primeiro\n2. Use o dinheiro liberado na próxima menor\n3. Cria momentum psicológico\n\n**PASSO 4 - CORTE RADICAL DE GASTOS:**\n- Elimine supérfluos temporariamente\n- Negocie todas as contas fixas\n- Gere renda extra (venda, freelance, bico)\n\n**PASSO 5 - PREVENÇÃO:**\n- Após quitar, construa reserva de emergência\n- Use cartão apenas se puder pagar à vista\n- Evite parcelamentos desnecessários\n\nPosso ajudar a criar um plano específico com seus valores?"""
-        
-        elif any(word in message_lower for word in ['meta', 'objetivo', 'sonho', 'conseguir', 'comprar', 'realizar', 'alcançar', 'atingir']):
-            return """🎯 **Planejamento de Metas Financeiras (Método SMART):**\n\n**ELEMENTOS SMART:**\n\n1. **S - ESPECÍFICA:**\n   - Ruim: "Quero juntar dinheiro"\n   - Bom: "Quero comprar um carro usado de R$ 40.000"\n\n2. **M - MENSURÁVEL:**\n   - Defina valor exato\n   - Acompanhe progresso mensalmente\n\n3. **A - ATINGÍVEL:**\n   - Baseie na sua renda real\n   - Exemplo: Ganha R$ 5.000/mês? Economize R$ 1.000/mês (20%)\n\n4. **R - RELEVANTE:**\n   - Deve ser importante para você\n   - Alinhado com seus valores\n\n5. **T - TEMPORAL:**\n   - Defina prazo realista\n   - Exemplo: "Em 40 meses" (R$ 40.000 ÷ R$ 1.000)\n\n**ESTRATÉGIA DE IMPLEMENTAÇÃO:**\n\n1. **Calcule o necessário mensalmente:**\n   Meta ÷ Prazo (meses) = Valor mensal\n\n2. **Automatize:**\n   - Configure débito automático para investimento\n   - "Pague a si mesmo primeiro"\n\n3. **Escolha o investimento adequado:**\n   - Meta < 1 ano: Tesouro Selic ou CDB\n   - Meta 1-5 anos: CDB ou FIIs\n   - Meta 5+ anos: Ações ou previdência\n\n4. **Acompanhe e ajuste:**\n   - Revise mensalmente\n   - Ajuste se necessário (renda mudou)\n\n**EXEMPLO PRÁTICO:**\nMeta: R$ 30.000 em 2 anos (24 meses)\nEconomia necessária: R$ 1.250/mês\nInvestimento: CDB 110% CDI (estimado 11% a.a.)\nResultado: Pode economizar R$ 1.000/mês e atingir a meta!\n\nQual sua meta? Posso calcular o plano específico!"""
-        
-        # Se não identificar tópico específico, usa resposta contextual
+        """Respostas quando o Gemini não está disponível - carregadas do JSON externo"""
+        if topic and topic in _FALLBACK_RESPONSES:
+            return _FALLBACK_RESPONSES[topic]
         return self._get_contextual_response(message)
     
     def _get_contextual_response(self, message):
         """Gera resposta contextual quando não identifica tópico específico"""
         message_lower = message.lower()
-        
         # Detecta padrões comuns mesmo sem palavras-chave exatas
         if any(word in message_lower for word in ['tenho', 'posso', 'quero', 'preciso', 'como', 'o que', 'qual']):
-            return """💡 **Entendi sua dúvida! Deixe-me te ajudar melhor:**\n\nPara dar a melhor resposta, preciso entender seu contexto:\n\n**Sobre o que você quer saber?**\n\n• 💰 Como economizar ou reduzir gastos?\n• 📈 Onde investir seu dinheiro?\n• 🚨 Como sair de dívidas?\n• 🎯 Definir e alcançar uma meta financeira?\n• 📋 Criar um orçamento?\n• 🛡️ Construir reserva de emergência?\n• 🏖️ Planejar aposentadoria?\n• 📊 Entender inflação e economia?\n• 📑 Otimizar impostos?\n\n**Pode fazer uma pergunta mais específica?**\n\nExemplos:\n- "Tenho R$ 5.000, onde investir?"\n- "Gasto muito, como economizar?"\n- "Como criar um orçamento mensal?"\n\nEstou aqui para ajudar! 😊"""
-        
-        # Resposta padrão quando não entende
-        return """👋 **Olá! Sou o FinBot, seu assistente financeiro especializado!**\n\nPosso te ajudar com:\n\n• 💰 **Economia e Poupança**: Orçamento, redução de gastos, reserva de emergência\n• 📈 **Investimentos**: Renda fixa, variável, carteira recomendada, análise de risco\n• 🚨 **Dívidas**: Planos para quitar, negociação, métodos de pagamento\n• 🎯 **Metas Financeiras**: Planejamento SMART, cálculo de investimentos\n• 📊 **Análise Financeira**: Análise dos seus gastos e receitas\n• 🏖️ **Aposentadoria**: Planejamento de longo prazo, previdência\n• 📑 **Impostos**: Tributação de investimentos, otimização\n• 🔒 **Segurança**: Proteção financeira, gestão de risco\n\n**Faça qualquer pergunta sobre finanças, economia ou investimentos!**\n\nExemplos:\n- "Como criar um orçamento?"\n- "Onde investir R$ 10.000?"\n- "Como sair das dívidas?"\n- "O que é inflação?"\n\nO que você gostaria de saber?"""
+            return _FALLBACK_RESPONSES.get("contextual", "Como posso te ajudar com suas finanças?")
+        return _FALLBACK_RESPONSES.get("default", "Olá! Sou o FinBot. Como posso te ajudar?")
     
+    def _ensure_chat(self):
+        """Garante que a sessão de chat está inicializada."""
+        if self.chat is None and self.api_available:
+            self.chat = self.client.chats.create(model=self._model_name)
+        return self.chat is not None and self.api_available
+
     def get_financial_advice(self, user_context):
         """Obtém conselhos financeiros personalizados"""
-        if not self.chat or not self.api_available:
+        if not self._ensure_chat():
             return self._get_fallback_response("conselho financeiro")
         
         prompt = f"""
@@ -453,7 +412,7 @@ Responda de forma clara e objetiva sobre finanças.
     
     def get_investment_suggestions(self, user_profile):
         """Obtém sugestões de investimento baseadas no perfil do usuário"""
-        if not self.chat:
+        if not self._ensure_chat():
             return self._get_fallback_response("investimentos")
         
         prompt = f"""
@@ -481,7 +440,7 @@ Responda de forma clara e objetiva sobre finanças.
     
     def get_budgeting_tips(self, spending_patterns):
         """Obtém dicas de orçamento baseadas nos padrões de gastos"""
-        if not self.chat or not self.api_available:
+        if not self._ensure_chat():
             return self._get_fallback_response("orçamento")
         
         prompt = f"""
@@ -507,7 +466,7 @@ Responda de forma clara e objetiva sobre finanças.
     
     def get_debt_management_advice(self, debt_info):
         """Obtém conselhos para gerenciamento de dívidas"""
-        if not self.chat or not self.api_available:
+        if not self._ensure_chat():
             return self._get_fallback_response("dívidas")
         
         prompt = f"""

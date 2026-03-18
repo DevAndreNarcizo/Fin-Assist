@@ -38,8 +38,6 @@ class MainView(ctk.CTkFrame):
         self.transaction_controller = TransactionController(user)
         self.goal_controller = GoalController(user)
         self.ml_controller = MLController(user.id)
-        
-        # TODO: Atualizar ChatbotController para usar user.id em vez de user object completo se necessário
         self.chatbot_controller = ChatbotController(user, self.transaction_controller, self.goal_controller)
         
         self.setup_ui()
@@ -73,103 +71,144 @@ class MainView(ctk.CTkFrame):
     
     def set_active_tab(self, name):
         """Atualiza a aparência dos botões da sidebar"""
-        for btn_name, btn in self.nav_buttons.items():
+        self.active_btn = name
+        for btn_name, frame in self.nav_buttons.items():
             if btn_name == name:
-                btn.configure(fg_color="#2b2b2b", text_color="#4CAF50", border_color="#4CAF50", border_width=2)
+                frame.configure(fg_color="#1a3a1a", border_width=1, border_color="#4CAF50")
+                frame._text_lbl.configure(text_color="#4CAF50")
+                frame._icon_lbl.configure(text_color="#4CAF50")
             else:
-                btn.configure(fg_color="transparent", text_color="#e0e0e0", border_width=0)
+                frame.configure(fg_color="transparent", border_width=0)
+                frame._text_lbl.configure(text_color="#e0e0e0")
+                frame._icon_lbl.configure(text_color="#aaaaaa")
+
+    def _create_nav_item(self, key, icon, label, command):
+        """Cria um item de navegação com ícone e texto perfeitamente alinhados."""
+        frame = ctk.CTkFrame(self.sidebar, fg_color="transparent", corner_radius=8, height=45,
+                             border_width=0, border_color="#4CAF50")
+        frame.pack(pady=2, padx=12, fill="x")
+        frame.pack_propagate(False)
+
+        icon_lbl = ctk.CTkLabel(frame, text=icon, font=("TkDefaultFont", 18),
+                                width=34, anchor="center", text_color="#aaaaaa")
+        icon_lbl.pack(side="left", padx=(6, 2))
+
+        text_lbl = ctk.CTkLabel(frame, text=label, font=("Roboto", 13),
+                                anchor="w", text_color="#e0e0e0")
+        text_lbl.pack(side="left", fill="x", expand=True)
+
+        frame._icon_lbl = icon_lbl
+        frame._text_lbl = text_lbl
+
+        def click(e=None):
+            command()
+            self.set_active_tab(key)
+
+        def enter(e):
+            if getattr(self, 'active_btn', None) != key:
+                frame.configure(fg_color="#252525")
+
+        def leave(e):
+            if getattr(self, 'active_btn', None) != key:
+                frame.configure(fg_color="transparent")
+
+        for w in (frame, icon_lbl, text_lbl):
+            w.bind("<Button-1>", click)
+            w.bind("<Enter>", enter)
+            w.bind("<Leave>", leave)
+
+        return frame
 
     def create_sidebar_buttons(self):
-        # --- Logo Estilizado ---
-        # --- Logo Estilizado ---
+        # --- Logo ---
         logo_frame = ctk.CTkFrame(self.sidebar, fg_color="transparent")
         logo_frame.pack(pady=(30, 20), padx=20, fill="x")
-        
+
         try:
             from PIL import Image
             import os
             base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             logo_path = os.path.join(base_dir, "assets", "logo.png")
-            
             logo_img = ctk.CTkImage(
                 light_image=Image.open(logo_path),
                 dark_image=Image.open(logo_path),
-                size=(140, 140) # Tamanho maior para a sidebar
+                size=(140, 140)
             )
             ctk.CTkLabel(logo_frame, text="", image=logo_img).pack(anchor="center")
-            
-            # Texto abaixo da logo (Opcional, mas fica bom)
             ctk.CTkLabel(logo_frame, text="Fin-Assist PRO", font=("Outfit", 18, "bold"), text_color="#fff").pack(pady=(10, 0))
-            
-        except Exception as e:
-            print(f"Erro sidebar logo: {str(e)}")
-            # Fallback
-            ctk.CTkLabel(logo_frame, text="FA", font=("Outfit", 30, "bold")).pack()
-        
-        # --- Menu de Navegação ---
-        # (Nome, Ícone, Comando)
-        menu_items = [
-            ("dashboard", "📊  Dashboard", self.show_dashboard),
-            ("transactions", "💸  Transações", self.show_transactions),
-            ("goals", "🎯  Metas", self.show_goals),
-            ("reports", "📑  Relatórios", self.show_reports),
-            ("chatbot", "🤖  Assistente IA", self.show_chatbot),
-        ]
-        
-        for key, text, cmd in menu_items:
-            # Wrapper para garantir que o highlight funcione
-            def make_cmd(k=key, c=cmd):
-                return lambda: [c(), self.set_active_tab(k)]
+        except Exception:
+            ctk.CTkLabel(logo_frame, text="Fin-Assist PRO", font=("Outfit", 18, "bold"), text_color="#fff").pack()
 
-            btn = ctk.CTkButton(
-                self.sidebar,
-                text=text,
-                height=45,
-                anchor="w",
-                font=("Roboto", 14),
-                fg_color="transparent",
-                hover_color="#333333",
-                text_color="#e0e0e0",
-                command=make_cmd(key, cmd)
-            )
-            btn.pack(pady=5, padx=15, fill="x")
-            self.nav_buttons[key] = btn
+        # --- Menu de Navegação ---
+        menu_items = [
+            ("dashboard",    "📊", "Dashboard",     self.show_dashboard),
+            ("transactions", "💸", "Transações",    self.show_transactions),
+            ("goals",        "🎯", "Metas",         self.show_goals),
+            ("reports",      "📑", "Relatórios",    self.show_reports),
+            ("chatbot",      "🤖", "Assistente IA", self.show_chatbot),
+        ]
+
+        for key, icon, label, cmd in menu_items:
+            self.nav_buttons[key] = self._create_nav_item(key, icon, label, cmd)
 
         # Espaçador flexível
         spacer = ctk.CTkFrame(self.sidebar, fg_color="transparent")
         spacer.pack(fill="both", expand=True)
 
-        # --- Botão Sair (Bottom) ---
-        logout_btn = ctk.CTkButton(
-            self.sidebar,
-            text="🚪  Sair",
-            height=45,
-            anchor="w",
-            font=("Roboto", 14),
-            fg_color="transparent",
-            hover_color="#c62828", # Vermelho no hover
-            text_color="#ef9a9a",
-            command=self.logout
-        )
-        logout_btn.pack(pady=20, padx=15, fill="x")
+        # --- Botão Sair ---
+        logout_frame = ctk.CTkFrame(self.sidebar, fg_color="transparent", corner_radius=8, height=45)
+        logout_frame.pack(pady=20, padx=12, fill="x")
+        logout_frame.pack_propagate(False)
+
+        logout_icon = ctk.CTkLabel(logout_frame, text="🚪", font=("TkDefaultFont", 18),
+                                   width=34, anchor="center", text_color="#ef9a9a")
+        logout_icon.pack(side="left", padx=(6, 2))
+
+        logout_text = ctk.CTkLabel(logout_frame, text="Sair", font=("Roboto", 13),
+                                   anchor="w", text_color="#ef9a9a")
+        logout_text.pack(side="left", fill="x", expand=True)
+
+        for w in (logout_frame, logout_icon, logout_text):
+            w.bind("<Button-1>", lambda e: self.logout())
+        logout_frame.bind("<Enter>", lambda e: logout_frame.configure(fg_color="#3a1010"))
+        logout_frame.bind("<Leave>", lambda e: logout_frame.configure(fg_color="transparent"))
     
     def show_dashboard(self):
         self.clear_main_area()
-        
-        # Título
-        title_label = ctk.CTkLabel(
+
+        ctk.CTkLabel(
             self.main_area,
             text="Dashboard",
             font=("Roboto", 24, "bold"),
             text_color="#ffffff"
+        ).pack(pady=20)
+
+        # Loading placeholder enquanto os dados são buscados em background
+        loading_label = ctk.CTkLabel(
+            self.main_area,
+            text="⏳ Carregando dados...",
+            font=("Roboto", 14),
+            text_color="#aaa"
         )
-        title_label.pack(pady=20)
-        
-        # Cards de resumo
-        self.create_summary_cards()
-        
-        # Gráficos
-        self.create_charts()
+        loading_label.pack(pady=40)
+
+        def _fetch():
+            saldo = self.transaction_controller.get_balance()
+            transacoes = self.transaction_controller.get_transactions()
+            metas = self.goal_controller.get_goals()
+            ml_prediction = self.ml_controller.predict_next_month_spending()
+            return saldo, transacoes, metas, ml_prediction
+
+        def _on_data(result):
+            if result is None or self.closed:
+                return
+            if loading_label.winfo_exists():
+                loading_label.destroy()
+            _, transacoes, _, _ = result
+            self.create_summary_cards(data=result)
+            self.create_charts(transacoes=transacoes)
+
+        self._run_db_async(_fetch, _on_data)
     
     def show_transactions(self):
         self.clear_main_area()
@@ -305,60 +344,101 @@ class MainView(ctk.CTkFrame):
         # Filtros
         tipo = self.filtro_tipo_var.get()
         tipo_en = tipo_para_en(tipo) if tipo != "todos" else None
-        
-        # Datas
+
         data_ini = None
         data_fim = None
         if self.filtro_data_ini.get():
             data_ini = parse_date_display_to_iso(self.filtro_data_ini.get())
         if self.filtro_data_fim.get():
             data_fim = parse_date_display_to_iso(self.filtro_data_fim.get())
-            
-        transacoes = self.transaction_controller.get_transactions(
-            start_date=data_ini, end_date=data_fim, type=tipo_en
-        )
 
-        # Cabeçalho da Tabela
-        headers_frame = ctk.CTkFrame(self.trans_list_frame, fg_color="transparent")
-        headers_frame.pack(fill="x", pady=(0, 5))
-        headers_frame.grid_columnconfigure((0,1,2,3,4,5,6), weight=1)
-        
-        headers = ["Data", "Tipo", "Categoria", "Subcat.", "Valor", "Descrição", "Ações"]
-        for i, h in enumerate(headers):
-             ctk.CTkLabel(headers_frame, text=h, font=("Roboto", 12, "bold"), text_color="#90caf9").grid(row=0, column=i, sticky="ew")
+        # Loading placeholder
+        loading = ctk.CTkLabel(self.trans_list_frame, text="⏳ Carregando transações...", text_color="#aaa")
+        loading.pack(pady=10)
 
+        def _fetch():
+            return self.transaction_controller.get_transactions(
+                start_date=data_ini, end_date=data_fim, type=tipo_en
+            )
+
+        def _render(transacoes):
+            if not self.trans_list_frame.winfo_exists():
+                return
+            for w in self.trans_list_frame.winfo_children():
+                w.destroy()
+
+            # Cabeçalho da Tabela
+            headers_frame = ctk.CTkFrame(self.trans_list_frame, fg_color="#1a1a2e", corner_radius=6)
+            headers_frame.pack(fill="x", pady=(0, 4))
+            # Pesos proporcionais: Data Tipo Categoria Subcat Valor Descrição Ações
+            _col_weights = [2, 1, 2, 2, 2, 4, 1]
+            for ci, w in enumerate(_col_weights):
+                headers_frame.grid_columnconfigure(ci, weight=w)
+
+            _header_anchors = ["center", "center", "center", "center", "e", "w", "center"]
+            headers = ["Data", "Tipo", "Categoria", "Subcat.", "Valor", "Descrição", "Ações"]
+            for i, h in enumerate(headers):
+                ctk.CTkLabel(
+                    headers_frame, text=h,
+                    font=("Roboto", 12, "bold"), text_color="#90caf9",
+                    anchor=_header_anchors[i]
+                ).grid(row=0, column=i, sticky="ew", padx=(10, 6), pady=8)
+
+            self._render_transaction_rows(transacoes)
+
+        self._run_db_async(_fetch, _render)
+
+    def _render_transaction_rows(self, transacoes):
+        """Renderiza linhas da tabela de transações (deve ser chamada na thread da UI)."""
         if not transacoes:
             ctk.CTkLabel(self.trans_list_frame, text="Nenhuma movimentação encontrada.", text_color="#aaa").pack(pady=20)
             return
 
+        # Mesmos pesos do cabeçalho
+        _col_weights = [2, 1, 2, 2, 2, 4, 1]
+
         for i, t in enumerate(transacoes):
-            row = ctk.CTkFrame(self.trans_list_frame, fg_color="#2b2b2b" if i%2==0 else "#1f1f1f", corner_radius=5)
-            row.pack(fill="x", pady=2)
-            row.grid_columnconfigure((0,1,2,3,4,5,6), weight=1)
-            
-            # Dados
+            row = ctk.CTkFrame(
+                self.trans_list_frame,
+                fg_color="#242424" if i % 2 == 0 else "#1c1c1c",
+                corner_radius=5
+            )
+            row.pack(fill="x", pady=1)
+            for ci, w in enumerate(_col_weights):
+                row.grid_columnconfigure(ci, weight=w)
+
             tid = t.get('id')
             tipo = t.get('type', '')
             valor = float(t.get('amount', 0) or 0)
-            
-            # Cores por tipo
             color_val = "#4CAF50" if tipo == "income" else "#EF5350" if tipo == "expense" else "#FFCA28"
-            
-            ctk.CTkLabel(row, text=parse_iso_to_display(t.get('date')), font=("Roboto", 12)).grid(row=0, column=0, pady=8)
-            ctk.CTkLabel(row, text=tipo_para_pt(tipo).capitalize(), font=("Roboto", 12)).grid(row=0, column=1)
-            ctk.CTkLabel(row, text=t.get('category'), font=("Roboto", 12)).grid(row=0, column=2)
-            ctk.CTkLabel(row, text=t.get('subcategory') or "-", font=("Roboto", 12), text_color="#aaa").grid(row=0, column=3)
-            ctk.CTkLabel(row, text=f"R$ {valor:,.2f}", font=("Roboto", 12, "bold"), text_color=color_val).grid(row=0, column=4)
-            ctk.CTkLabel(row, text=t.get('description'), font=("Roboto", 12)).grid(row=0, column=5)
-            
+
+            # Descrição truncada para não vazar
+            desc = t.get('description', '') or ''
+            desc_short = desc[:40] + "…" if len(desc) > 40 else desc
+
+            _px = (10, 6)
+            ctk.CTkLabel(row, text=parse_iso_to_display(t.get('date')), font=("Roboto", 12), anchor="center").grid(
+                row=0, column=0, sticky="ew", padx=_px, pady=9)
+            ctk.CTkLabel(row, text=tipo_para_pt(tipo).capitalize(), font=("Roboto", 12), anchor="center").grid(
+                row=0, column=1, sticky="ew", padx=_px)
+            ctk.CTkLabel(row, text=t.get('category', ''), font=("Roboto", 12), anchor="center").grid(
+                row=0, column=2, sticky="ew", padx=_px)
+            ctk.CTkLabel(row, text=t.get('subcategory') or "—", font=("Roboto", 12), text_color="#777", anchor="center").grid(
+                row=0, column=3, sticky="ew", padx=_px)
+            ctk.CTkLabel(row, text=f"R$ {valor:,.2f}", font=("Roboto", 12, "bold"), text_color=color_val, anchor="e").grid(
+                row=0, column=4, sticky="ew", padx=_px)
+            ctk.CTkLabel(row, text=desc_short, font=("Roboto", 12), text_color="#d0d0d0", anchor="w").grid(
+                row=0, column=5, sticky="ew", padx=_px)
+
             actions_frame = ctk.CTkFrame(row, fg_color="transparent")
-            actions_frame.grid(row=0, column=6)
-            
-            ctk.CTkButton(actions_frame, text="✏️", width=30, height=25, fg_color="#333", hover_color="#555", 
-                         command=lambda x=t: self.edit_transaction(x)).pack(side="left", padx=2)
-            
-            ctk.CTkButton(actions_frame, text="🗑️", width=30, height=25, fg_color="#c62828", hover_color="#d32f2f", 
-                         command=lambda x=tid: self.delete_transaction(x)).pack(side="left", padx=2)
+            actions_frame.grid(row=0, column=6, padx=(4, 8))
+
+            ctk.CTkButton(actions_frame, text="✏", width=32, height=28, fg_color="#2a2a40",
+                          hover_color="#3a3a60", font=("Roboto", 13),
+                          command=lambda x=t: self.edit_transaction(x)).pack(side="left", padx=2)
+            ctk.CTkButton(actions_frame, text="✕", width=32, height=28, fg_color="#5c1a1a",
+                          hover_color="#c62828", font=("Roboto", 13, "bold"), text_color="#ff6b6b",
+                          command=lambda x=tid: self.delete_transaction(x)).pack(side="left", padx=2)
     
     def show_goals(self):
         self.clear_main_area()
@@ -433,64 +513,76 @@ class MainView(ctk.CTkFrame):
         headers_frame = ctk.CTkFrame(self.goal_list_frame, fg_color="transparent")
         headers_frame.pack(fill="x", pady=(0, 5))
         headers_frame.grid_columnconfigure((0,1,2,3,4,5,6), weight=1)
-        headers_frame.grid_columnconfigure(4, weight=2) # Mais espaço para barra de progresso
+        headers_frame.grid_columnconfigure(4, weight=2)
 
         headers = ["Meta", "Valor Alvo", "Valor Atual", "Prazo", "Progresso", "Status", "Ações"]
         for i, h in enumerate(headers):
-             ctk.CTkLabel(headers_frame, text=h, font=("Roboto", 12, "bold"), text_color="#90caf9").grid(row=0, column=i, sticky="ew")
+            ctk.CTkLabel(headers_frame, text=h, font=("Roboto", 12, "bold"), text_color="#90caf9").grid(row=0, column=i, sticky="ew")
 
-        # Obtém metas
-        metas = self.goal_controller.get_goals()
+        # Loading placeholder enquanto busca metas em background
+        loading = ctk.CTkLabel(self.goal_list_frame, text="⏳ Carregando metas...", text_color="#aaa")
+        loading.pack(pady=10)
 
-        if not metas:
-            ctk.CTkLabel(self.goal_list_frame, text="Nenhuma meta ativa no momento.", text_color="#aaa").pack(pady=20)
+        def _fetch_goals():
+            return self.goal_controller.get_goals()
+
+        def _render_goals(metas):
+            if not self.goal_list_frame.winfo_exists():
+                return
+            if loading.winfo_exists():
+                loading.destroy()
+
+            if not metas:
+                ctk.CTkLabel(self.goal_list_frame, text="Nenhuma meta ativa no momento.", text_color="#aaa").pack(pady=20)
+                return
+
+            for i, meta in enumerate(metas):
+                self._render_goal_row(meta, i)
+
+        self._run_db_async(_fetch_goals, _render_goals)
+
+    def _render_goal_row(self, meta: dict, i: int):
+        """Renderiza uma linha de meta na lista (chamada na thread da UI)."""
+        if not self.goal_list_frame.winfo_exists():
             return
 
-        for i, meta in enumerate(metas):
-            row = ctk.CTkFrame(self.goal_list_frame, fg_color="#2b2b2b" if i%2==0 else "#1f1f1f", corner_radius=5)
-            row.pack(fill="x", pady=2)
-            row.grid_columnconfigure((0,1,2,3,4,5,6), weight=1)
-            row.grid_columnconfigure(4, weight=2) 
+        row = ctk.CTkFrame(self.goal_list_frame, fg_color="#2b2b2b" if i % 2 == 0 else "#1f1f1f", corner_radius=5)
+        row.pack(fill="x", pady=2)
+        row.grid_columnconfigure((0, 1, 2, 3, 4, 5, 6), weight=1)
+        row.grid_columnconfigure(4, weight=2)
 
-            # Dados
-            title = meta.get('title', 'Meta')
-            valor_alvo = float(meta.get('target_amount', 0) or 0)
-            valor_atual = float(meta.get('current_amount', 0) or 0)
-            deadline_str = meta.get('deadline', '')
-            status = meta.get('status', 'active')
-            
-            # Formata Prazo
-            try:
-                from datetime import datetime as _dt
-                deadline = _dt.strptime(deadline_str, '%Y-%m-%d').strftime('%d-%m-%Y') if deadline_str else '-'
-            except:
-                deadline = deadline_str or '-'
-                
-            progresso_val = (valor_atual / valor_alvo) if valor_alvo > 0 else 0
-            
-            # UI
-            ctk.CTkLabel(row, text=title, font=("Roboto", 12)).grid(row=0, column=0, pady=8)
-            ctk.CTkLabel(row, text=f"R$ {valor_alvo:,.2f}", font=("Roboto", 12)).grid(row=0, column=1)
-            ctk.CTkLabel(row, text=f"R$ {valor_atual:,.2f}", font=("Roboto", 12)).grid(row=0, column=2)
-            ctk.CTkLabel(row, text=deadline, font=("Roboto", 12)).grid(row=0, column=3)
-            
-            # Barra
-            p_bar = ctk.CTkProgressBar(row, height=8, width=100)
-            p_bar.set(progresso_val if progresso_val <= 1 else 1)
-            p_bar.grid(row=0, column=4, sticky="ew", padx=10)
-            
-            # Status Badge
-            status_color = "#66bb6a" if status == "completed" else "#ffa726"
-            ctk.CTkLabel(row, text=status.upper(), font=("Roboto", 10, "bold"), text_color=status_color).grid(row=0, column=5)
+        title = meta.get('title', 'Meta')
+        valor_alvo = float(meta.get('target_amount', 0) or 0)
+        valor_atual = float(meta.get('current_amount', 0) or 0)
+        deadline_str = meta.get('deadline', '')
+        status = meta.get('status', 'active')
 
-            # Botões
-            actions_frame = ctk.CTkFrame(row, fg_color="transparent")
-            actions_frame.grid(row=0, column=6)
-            
-            ctk.CTkButton(actions_frame, text="✏️", width=30, height=25, fg_color="#333", hover_color="#555", 
-                         command=lambda m=meta: self.edit_goal(m)).pack(side="left", padx=2)
-            ctk.CTkButton(actions_frame, text="🗑️", width=30, height=25, fg_color="#c62828", hover_color="#d32f2f", 
-                         command=lambda m=meta: self.delete_goal(m)).pack(side="left", padx=2)
+        try:
+            deadline = datetime.strptime(deadline_str, '%Y-%m-%d').strftime('%d-%m-%Y') if deadline_str else '-'
+        except Exception:
+            deadline = deadline_str or '-'
+
+        progresso_val = (valor_atual / valor_alvo) if valor_alvo > 0 else 0
+
+        ctk.CTkLabel(row, text=title, font=("Roboto", 12)).grid(row=0, column=0, pady=8)
+        ctk.CTkLabel(row, text=f"R$ {valor_alvo:,.2f}", font=("Roboto", 12)).grid(row=0, column=1)
+        ctk.CTkLabel(row, text=f"R$ {valor_atual:,.2f}", font=("Roboto", 12)).grid(row=0, column=2)
+        ctk.CTkLabel(row, text=deadline, font=("Roboto", 12)).grid(row=0, column=3)
+
+        p_bar = ctk.CTkProgressBar(row, height=8, width=100)
+        p_bar.set(min(progresso_val, 1.0))
+        p_bar.grid(row=0, column=4, sticky="ew", padx=10)
+
+        status_color = "#66bb6a" if status == "completed" else "#ffa726"
+        ctk.CTkLabel(row, text=status.upper(), font=("Roboto", 10, "bold"), text_color=status_color).grid(row=0, column=5)
+
+        actions_frame = ctk.CTkFrame(row, fg_color="transparent")
+        actions_frame.grid(row=0, column=6)
+
+        ctk.CTkButton(actions_frame, text="✏️", width=30, height=25, fg_color="#333", hover_color="#555",
+                      command=lambda m=meta: self.edit_goal(m)).pack(side="left", padx=2)
+        ctk.CTkButton(actions_frame, text="🗑️", width=30, height=25, fg_color="#c62828", hover_color="#d32f2f",
+                      command=lambda m=meta: self.delete_goal(m)).pack(side="left", padx=2)
     
     def show_reports(self):
         self.clear_main_area()
@@ -529,32 +621,53 @@ class MainView(ctk.CTkFrame):
         except Exception:
             return False
 
-    def create_summary_cards(self):
+    # ------------------------------------------------------------------
+    # Utilitário: executa função pesada em thread e atualiza UI via after
+    # ------------------------------------------------------------------
+    def _run_db_async(self, fetch_fn, callback_fn, loading_widget=None):
+        """Executa fetch_fn em background e chama callback_fn(result) na thread da UI."""
+        def _worker():
+            try:
+                result = fetch_fn()
+            except Exception as exc:
+                result = None
+            finally:
+                if loading_widget and loading_widget.winfo_exists():
+                    self.after(0, loading_widget.destroy)
+            self.after(0, lambda: callback_fn(result))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def create_summary_cards(self, data=None):
         # Limpa área de cards se já existir
         if hasattr(self, 'cards_frame'):
             self.cards_frame.destroy()
-        
+
         # Frame principal do Dashboard com Grid mais espaçado
         self.cards_frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
         self.cards_frame.pack(pady=20, padx=20, fill="both")
-        
+
         # Imports locais para evitar ciclo se houver
         from src.views.components.modern_card import ModernInfoCard
-        
+
         # Configura Grid: 4 colunas iguais com espaçamento
         self.cards_frame.grid_columnconfigure((0, 1, 2, 3), weight=1)
         self.cards_frame.grid_rowconfigure((0, 1, 2), weight=0)
-        self.cards_frame.grid_rowconfigure(2, minsize=20) # Espaçamento extra
+        self.cards_frame.grid_rowconfigure(2, minsize=20)  # Espaçamento extra
 
-        # --- Dados ---
-        saldo = self.transaction_controller.get_balance()
-        transacoes = self.transaction_controller.get_transactions()
-        
+        # --- Dados: usa o resultado pré-buscado ou faz fetch síncrono como fallback ---
+        if data is not None:
+            saldo, transacoes, metas, ml_prediction = data
+        else:
+            saldo = self.transaction_controller.get_balance()
+            transacoes = self.transaction_controller.get_transactions()
+            metas = self.goal_controller.get_goals()
+            ml_prediction = self.ml_controller.predict_next_month_spending()
+
         receitas = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'income')
         despesas = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'expense')
         investimentos = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'investment')
 
-        ml_prediction = self.ml_controller.predict_next_month_spending()
         prev_gastos = ml_prediction.get('predicted_total', 0)
         prev_conf = ml_prediction.get('confidence', 0)
 
@@ -614,10 +727,10 @@ class MainView(ctk.CTkFrame):
         # --- Linha 3: Tabela de Metas ---
         self.goals_container = ctk.CTkFrame(self.cards_frame, fg_color="#232323", corner_radius=10)
         self.goals_container.grid(row=2, column=0, columnspan=4, padx=8, pady=20, sticky="nsew")
-        
+
         ctk.CTkLabel(self.goals_container, text="Progresso das Metas", font=("Roboto", 18, "bold"), text_color="#fff").pack(anchor="w", padx=20, pady=15)
-        
-        metas = self.goal_controller.get_goals()
+
+        # metas já vem do data pré-buscado
         if metas:
             headers_frame = ctk.CTkFrame(self.goals_container, fg_color="transparent")
             headers_frame.pack(fill="x", padx=15)
@@ -654,16 +767,18 @@ class MainView(ctk.CTkFrame):
                 progress_bar.set(progresso_val if progresso_val <= 1 else 1)
                 progress_bar.grid(row=0, column=3, sticky="we", padx=10)
                 
-                # Status
-                status_color = "#66bb6a" if "completed" in status.lower() or "concluída" in status.lower() else "#ffa726"
-                ctk.CTkLabel(row_frame, text=status.capitalize(), font=("Roboto", 11, "bold"), text_color=status_color, anchor="w").grid(row=0, column=4, sticky="w", padx=5)
+                # Status (traduzido para PT-BR)
+                _STATUS_PT = {"active": "Ativo", "completed": "Concluído", "paused": "Pausado", "cancelled": "Cancelado"}
+                status_pt = _STATUS_PT.get(status.lower(), status.capitalize())
+                status_color = "#66bb6a" if status.lower() in ("completed", "concluído") else "#ffa726"
+                ctk.CTkLabel(row_frame, text=status_pt, font=("Roboto", 11, "bold"), text_color=status_color, anchor="w").grid(row=0, column=4, sticky="w", padx=5)
 
 
         else:
             ctk.CTkLabel(self.goals_container, text="Comece definindo suas metas financeiras na aba Metas!", font=("Roboto", 14), text_color="#bbb").pack(pady=30)
 
 
-    def create_charts(self):
+    def create_charts(self, transacoes=None):
         # Limpa área de gráficos se já existir
         if hasattr(self, 'chart_frame'):
             self.chart_frame.destroy()
@@ -672,80 +787,13 @@ class MainView(ctk.CTkFrame):
 
         # Usa o ChartGenerator para criar os gráficos
         from src.utils.chart_generator import ChartGenerator
-        transacoes = self.transaction_controller.get_transactions()
+        if transacoes is None:
+            transacoes = self.transaction_controller.get_transactions()
         chart_gen = ChartGenerator()
         chart_gen.create_monthly_charts(transacoes, self.chart_frame)
     
     def create_transaction_form(self):
-        # TODO: Implementar formulário de transação
-        pass
-    
-    def update_transaction_list(self):
-        for widget in self.trans_list_frame.winfo_children():
-            widget.destroy()
-
-        # Filtros
-        tipo = self.filtro_tipo_var.get()
-        tipo_en = tipo_para_en(tipo) if tipo != "todos" else None
-        
-        # Converte datas DD-MM-YYYY para YYYY-MM-DD para o BD
-        data_ini = None
-        data_fim = None
-        if self.filtro_data_ini.get():
-            data_ini = parse_date_display_to_iso(self.filtro_data_ini.get())
-            if not data_ini:
-                self.show_trans_error("Formato de data inicial inválido! Use DD-MM-YYYY.")
-                return
-        if self.filtro_data_fim.get():
-            data_fim = parse_date_display_to_iso(self.filtro_data_fim.get())
-            if not data_fim:
-                self.show_trans_error("Formato de data final inválido! Use DD-MM-YYYY.")
-                return
-            
-        transacoes = self.transaction_controller.get_transactions(
-            start_date=data_ini,
-            end_date=data_fim,
-            type=tipo_en
-        )
-
-        # Cabeçalho da tabela estilo Excel
-        headers = ["Data", "Tipo", "Categoria", "Subcategoria", "Valor", "Descrição", "Editar", "Excluir"]
-        for j, h in enumerate(headers):
-            header = ctk.CTkLabel(self.trans_list_frame, text=h, font=("Roboto", 12, "bold"), text_color="#90caf9", fg_color="#1a1a1a", width=14)
-            header.grid(row=0, column=j, padx=1, pady=1, sticky="nsew")
-            self.trans_list_frame.grid_columnconfigure(j, weight=1)
-
-        if not transacoes:
-            ctk.CTkLabel(self.trans_list_frame, text="Nenhuma transação encontrada.", font=("Roboto", 12), text_color="#bbb").grid(row=1, column=0, columnspan=8, pady=10, sticky="nsew")
-            return
-
-        for i, t in enumerate(transacoes):
-            bg = "#232323" if i % 2 == 0 else "#1a1a1a"
-            
-            # Dados do dict Supabase
-            tid = t.get('id')
-            date_iso = t.get('date', '')
-            tipo = t.get('type', '')
-            categoria = t.get('category', '')
-            subcategoria = t.get('subcategory', '')
-            valor = float(t.get('amount', 0) or 0)
-            descricao = t.get('description', '')
-            
-            # Converte data para DD-MM-YYYY para exibição
-            data_display = parse_iso_to_display(date_iso)
-            
-            ctk.CTkLabel(self.trans_list_frame, text=data_display, font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=0, padx=1, pady=1, sticky="nsew")  # Data
-            ctk.CTkLabel(self.trans_list_frame, text=tipo_para_pt(tipo), font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=1, padx=1, pady=1, sticky="nsew")  # Tipo
-            ctk.CTkLabel(self.trans_list_frame, text=categoria, font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=2, padx=1, pady=1, sticky="nsew")  # Categoria
-            ctk.CTkLabel(self.trans_list_frame, text=subcategoria or "", font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=3, padx=1, pady=1, sticky="nsew")  # Subcategoria
-            ctk.CTkLabel(self.trans_list_frame, text=f'R$ {valor:.2f}', font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=4, padx=1, pady=1, sticky="nsew")  # Valor
-            ctk.CTkLabel(self.trans_list_frame, text=descricao or "", font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=5, padx=1, pady=1, sticky="nsew")  # Descrição
-            
-            edit_btn = ctk.CTkButton(self.trans_list_frame, text="Editar", width=60, command=lambda x=t: self.edit_transaction(x)) # Passa objeto inteiro
-            edit_btn.grid(row=i+1, column=6, padx=1, pady=1, sticky="nsew")
-            
-            del_btn = ctk.CTkButton(self.trans_list_frame, text="Excluir", width=60, fg_color="#E53935", hover_color="#b71c1c", command=lambda x=tid: self.delete_transaction(x))
-            del_btn.grid(row=i+1, column=7, padx=1, pady=1, sticky="nsew")
+        pass  # Substituído pelo card inline em show_transactions
 
 
     def create_goal_form(self):
@@ -1700,9 +1748,22 @@ class MainView(ctk.CTkFrame):
         return result
 
     def logout(self):
-        # Fecha a janela principal e retorna à tela de login
-        self.master.destroy()
-        print("Usuário desconectado.")  # Mensagem de logout (opcional)
+        """Desloga o usuário e retorna à tela de login."""
+        self.closed = True
+        try:
+            from src.config.supabase_client import get_supabase_client
+            get_supabase_client().auth.sign_out()
+        except Exception:
+            pass
+
+        # Destroi janela atual e abre novo processo de login
+        root = self.master
+        for widget in root.winfo_children():
+            widget.destroy()
+
+        from src.views.login_view import LoginView
+        login = LoginView(root)
+        login.pack(fill="both", expand=True)
 
     def clear_main_area(self):
         # Remove todos os widgets da área principal

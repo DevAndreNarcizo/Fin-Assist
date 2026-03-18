@@ -20,8 +20,11 @@ class CategoryClassifier:
     def _clean_text(self, text):
         if not text: return ""
         text = str(text).lower()
-        text = re.sub(r'[^a-z\s]', '', text) # Mantém apenas letras
-        return text
+        # Mantém letras, espaços e números (números são informativos para classificação)
+        text = re.sub(r'[^a-z0-9\s]', ' ', text)
+        # Normaliza espaços múltiplos
+        text = re.sub(r'\s+', ' ', text)
+        return text.strip()
     
     def train(self, transactions_data):
         """Treina modelo com validação cruzada"""
@@ -39,18 +42,23 @@ class CategoryClassifier:
         self.pipeline.fit(X, y)
         
         # Validação cruzada
+        cv_scores = None
         try:
-            cv_scores = cross_val_score(self.pipeline, X, y, cv=min(5, len(X)//4))
-            accuracy = np.mean(cv_scores)
-        except:
-            accuracy = 0.8  # Fallback
-        
+            n_splits = min(5, len(X) // 4)
+            if n_splits >= 2:
+                cv_scores = cross_val_score(self.pipeline, X, y, cv=n_splits)
+                accuracy = float(np.mean(cv_scores))
+            else:
+                accuracy = 0.0
+        except Exception:
+            accuracy = 0.0
+
         self.is_trained = True
         return {
-            "success": True, 
+            "success": True,
             "samples": len(X),
             "accuracy": round(accuracy, 3),
-            "cv_std": round(np.std(cv_scores) if 'cv_scores' in locals() else 0.1, 3)
+            "cv_std": round(float(np.std(cv_scores)), 3) if cv_scores is not None else 0.0
         }
         
     def predict(self, description):

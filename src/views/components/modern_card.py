@@ -13,10 +13,10 @@ class ModernInfoCard(ctk.CTkFrame):
         
         # Ícone de fundo (grande e translúcido - simulado com cor escura)
         self.icon_lbl = ctk.CTkLabel(
-            self, 
-            text=icon, 
-            font=("Segoe UI Emoji", 48), 
-            text_color="#333333" # Cor sólida para simular marca d'água (Tkinter não aceita hex alpha)
+            self,
+            text=icon,
+            font=("TkDefaultFont", 40),
+            text_color="#383838"
         )
         self.icon_lbl.place(relx=0.85, rely=0.2, anchor="center")
         

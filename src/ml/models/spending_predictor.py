@@ -98,14 +98,26 @@ class SpendingPredictor:
         # Previsão
         predictions = self.model.predict(X_future)
         total_predicted = float(np.sum(predictions))
-        
-        # Confiança baseada na variância das árvores
-        # predictions_all = [tree.predict(X_future) for tree in self.model.estimators_]
-        # std_dev = np.std(predictions_all)
-        
+
+        # Confiança real baseada na variância das árvores do Random Forest
+        # Cada árvore faz uma predição independente; baixa variância = alta confiança
+        # Usa .values para evitar warning de feature names no sklearn
+        X_future_arr = X_future.values if hasattr(X_future, 'values') else X_future
+        tree_predictions = np.array([tree.predict(X_future_arr) for tree in self.model.estimators_])
+        tree_totals = tree_predictions.sum(axis=1)  # total previsto por cada árvore
+        std_dev = float(np.std(tree_totals))
+        mean_total = float(np.mean(tree_totals))
+
+        # Coeficiente de variação normalizado -> confiança entre 0 e 1
+        if mean_total > 0:
+            cv = std_dev / mean_total  # coeficiente de variação
+            confidence = float(max(0.0, min(1.0, 1.0 - cv)))
+        else:
+            confidence = 0.0
+
         return {
             'predicted_total': round(total_predicted, 2),
-            'confidence': 0.85 # Mock confidence por enquanto
+            'confidence': round(confidence, 4)
         }
 
     def save_model(self, path):

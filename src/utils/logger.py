@@ -44,49 +44,9 @@ class Logger:
         
         return logger
 
-def log_function_call(func):
-    """Decorator para logar chamadas de função"""
-    def wrapper(*args, **kwargs):
-        logger = Logger.get_logger(func.__module__)
-        logger.info(f"Chamando {func.__name__} com args={args}, kwargs={kwargs}")
-        
-        try:
-            result = func(*args, **kwargs)
-            logger.info(f"{func.__name__} executada com sucesso")
-            return result
-        except Exception as e:
-            logger.error(f"Erro em {func.__name__}: {str(e)}")
-            raise
-    
-    return wrapper
-
-def log_database_operation(operation):
-    """Decorator para logar operações de banco de dados"""
-    def decorator(func):
-        def wrapper(*args, **kwargs):
-            logger = Logger.get_logger('database')
-            logger.info(f"Iniciando {operation}")
-            
-            try:
-                result = func(*args, **kwargs)
-                logger.info(f"{operation} concluída com sucesso")
-                return result
-            except Exception as e:
-                logger.error(f"Erro em {operation}: {str(e)}")
-                raise
-        
-        return wrapper
-    return decorator
-
 # Loggers específicos para diferentes módulos
 def get_database_logger():
     return Logger.get_logger('database')
 
 def get_controller_logger():
     return Logger.get_logger('controller')
-
-def get_view_logger():
-    return Logger.get_logger('view')
-
-def get_utils_logger():
-    return Logger.get_logger('utils')

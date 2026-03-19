@@ -97,18 +97,19 @@ def cached_operation(cache_key_prefix: str, ttl: int = None):
     """Decorator para cachear operações"""
     def decorator(func):
         def wrapper(*args, **kwargs):
-            # Gera chave de cache
-            cache_key = f"{cache_key_prefix}:{hash(str(args) + str(kwargs))}"
-            
+            # Gera chave de cache determinística (hashlib em vez de hash())
+            key_data = f"{cache_key_prefix}:{json.dumps(str(args))}:{json.dumps(str(kwargs))}"
+            cache_key = f"{cache_key_prefix}:{hashlib.md5(key_data.encode()).hexdigest()}"
+
             # Tenta buscar no cache
             cached_result = app_cache.get(cache_key)
             if cached_result is not None:
                 return cached_result
-            
+
             # Executa função e cacheia resultado
             result = func(*args, **kwargs)
             app_cache.set(cache_key, result, ttl)
-            
+
             return result
         return wrapper
     return decorator

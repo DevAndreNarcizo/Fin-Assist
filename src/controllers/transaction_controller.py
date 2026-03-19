@@ -6,7 +6,6 @@ from src.controllers.ml_controller import MLController
 from datetime import datetime
 from typing import Optional, List, Dict
 import pandas as pd
-import threading
 
 class TransactionController:
     def __init__(self, user):
@@ -21,40 +20,47 @@ class TransactionController:
             self.ml_controller = None
             self.logger.warning("ML Controller não pode ser inicializado")
 
-    def add_transaction(self, type: str, category: str, amount: float, description: str = None, date: str = None, subcategory: str = None) -> bool:
-        """Adiciona nova transação com validação robusta e rate limiting"""
+    def add_transaction(self, type: str, category: str, amount: float, description: str = None,
+                        date: str = None, subcategory: str = None, goal_id: str = None) -> bool:
+        """Adiciona nova transação com validação robusta e rate limiting.
+
+        Args:
+            goal_id: ID opcional de uma meta financeira. Se fornecido, a transação
+                     é vinculada à meta e o progresso é atualizado automaticamente.
+        """
         try:
             # Rate limiting
             if not rate_limiter.is_allowed(f"add_trans_{self.user.id}"):
                 self.logger.warning(f"Rate limit exceeded for user {self.user.id}")
                 return False
-            
+
             # Validações de segurança
             if not InputSanitizer.validate_transaction_type(type):
                 self.logger.error(f"Tipo inválido: {type}")
                 return False
-            
+
             is_valid_amount, amount_msg = SecurityValidator.validate_amount(amount)
             if not is_valid_amount:
                 self.logger.error(f"Valor inválido: {amount_msg}")
                 return False
-            
+
             is_valid_category, cat_msg = InputSanitizer.validate_category_name(category)
             if not is_valid_category:
                 self.logger.error(f"Categoria inválida: {cat_msg}")
                 return False
-            
+
             # Sanitização
             description = SecurityValidator.sanitize_string(description or "", 200)
             subcategory = SecurityValidator.sanitize_string(subcategory or "", 100)
-            
-            # Validação de data
+
+            # Validação e normalização de data
             if date:
-                is_valid_date, date_msg = SecurityValidator.validate_date(date)
+                is_valid_date, date_result = SecurityValidator.validate_date(date)
                 if not is_valid_date:
-                    self.logger.error(f"Data inválida: {date_msg}")
+                    self.logger.error(f"Data inválida: {date_result}")
                     return False
-            
+                date = date_result  # Usa a data normalizada em ISO
+
             # Prepara dados
             data = {
                 "user_id": self.user.id,
@@ -63,19 +69,32 @@ class TransactionController:
                 "subcategory": subcategory,
                 "amount": float(amount),
                 "description": description,
-                "date": date or datetime.now().isoformat()
+                "date": date or datetime.now().strftime('%Y-%m-%d')
             }
-            
+
+            # Vinculação opcional a meta financeira
+            if goal_id:
+                data["goal_id"] = goal_id
+
             # Insere no Supabase
             self.supabase.table("transactions").insert(data).execute()
-            
+
             # Invalida cache relacionado
             app_cache.invalidate(f"transactions_{self.user.id}")
             app_cache.invalidate(f"balance_{self.user.id}")
-            
+
+            # Se vinculada a uma meta, atualiza progresso automaticamente
+            if goal_id:
+                try:
+                    from src.controllers.goal_controller import GoalController
+                    goal_ctrl = GoalController(self.user)
+                    goal_ctrl.update_goal_progress(goal_id, float(amount))
+                except Exception as goal_err:
+                    self.logger.warning(f"Erro ao atualizar progresso da meta {goal_id}: {goal_err}")
+
             self.logger.info(f"Transação adicionada: {type} - {amount}")
             return True
-            
+
         except Exception as e:
             self.logger.error(f"Erro ao adicionar: {e}", exc_info=True)
             return False
@@ -114,8 +133,9 @@ class TransactionController:
                 
             income = sum(t['amount'] for t in response.data if t['type'] == 'income')
             expense = sum(t['amount'] for t in response.data if t['type'] == 'expense')
-            
-            return income - expense
+            investment = sum(t['amount'] for t in response.data if t['type'] == 'investment')
+
+            return income - expense - investment
             
         except Exception as e:
             self.logger.error(f"Erro saldo: {e}", exc_info=True)
@@ -123,10 +143,13 @@ class TransactionController:
             
     def delete_transaction(self, trans_id: str) -> bool:
         try:
-            self.supabase.table("transactions").delete()\
+            response = self.supabase.table("transactions").delete()\
                 .eq("id", trans_id)\
                 .eq("user_id", self.user.id)\
                 .execute()
+            if not response.data:
+                self.logger.warning(f"Transação {trans_id} não encontrada ou não pertence ao usuário")
+                return False
             # Invalida cache após deleção
             app_cache.invalidate(f"transactions_{self.user.id}")
             app_cache.invalidate(f"balance_{self.user.id}")
@@ -149,10 +172,11 @@ class TransactionController:
                 return False
 
             if date:
-                is_valid_date, date_msg = SecurityValidator.validate_date(date)
+                is_valid_date, date_result = SecurityValidator.validate_date(date)
                 if not is_valid_date:
-                    self.logger.error(f"Data inválida na atualização: {date_msg}")
+                    self.logger.error(f"Data inválida na atualização: {date_result}")
                     return False
+                date = date_result  # Usa a data normalizada em ISO
 
             data = {
                 "type": type,

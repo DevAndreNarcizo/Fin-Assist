@@ -334,9 +334,6 @@ class MainView(ctk.CTkFrame):
         
         self.update_transaction_list()
     
-    def create_transaction_form(self):
-        pass # Substituído pelo card na show_transactions
-    
     def update_transaction_list(self):
         for widget in self.trans_list_frame.winfo_children():
             widget.destroy()
@@ -494,12 +491,6 @@ class MainView(ctk.CTkFrame):
         
         self.update_goal_list_ui() # Função auxiliar para renderizar a lista
 
-    def create_goal_form(self):
-        pass # Substituído
-    
-    def create_goal_list(self):
-        self.update_goal_list_ui() # Mantém compatibilidade com chamadas antigas
-
     def update_goal_list_ui(self):
         # Verifica se a frame da lista existe antes de tentar atualizar
         if not hasattr(self, 'goal_list_frame'):
@@ -598,21 +589,6 @@ class MainView(ctk.CTkFrame):
         
         # Opções de relatório
         self.create_report_options()
-    
-    def show_chatbot(self):
-        self.clear_main_area()
-        
-        # Título
-        title_label = ctk.CTkLabel(
-            self.main_area,
-            text="Assistente Financeiro",
-            font=("Roboto", 24, "bold"),
-            text_color="#ffffff"
-        )
-        title_label.pack(pady=20)
-        
-        # Área de chat
-        self.create_chat_area()
     
     def is_number(self, val):
         try:
@@ -792,81 +768,6 @@ class MainView(ctk.CTkFrame):
         chart_gen = ChartGenerator()
         chart_gen.create_monthly_charts(transacoes, self.chart_frame)
     
-    def create_transaction_form(self):
-        pass  # Substituído pelo card inline em show_transactions
-
-
-    def create_goal_form(self):
-        # Formulário para adicionar metas
-        form_frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
-        form_frame.pack(pady=10, padx=10, fill="x")
-
-        ctk.CTkLabel(form_frame, text="Adicionar Meta", font=("Roboto", 16, "bold"), text_color="#fff").pack(anchor="w", pady=(0, 10))
-
-        # Campos do formulário
-        ctk.CTkLabel(form_frame, text="Nome da Meta:", font=("Roboto", 12), text_color="#fff").pack(anchor="w")
-        self.meta_nome_entry = ctk.CTkEntry(form_frame, width=300)
-        self.meta_nome_entry.pack(anchor="w", pady=5)
-
-        ctk.CTkLabel(form_frame, text="Valor Alvo:", font=("Roboto", 12), text_color="#fff").pack(anchor="w")
-        self.meta_valor_entry = ctk.CTkEntry(form_frame, width=300)
-        self.meta_valor_entry.pack(anchor="w", pady=5)
-
-        ctk.CTkLabel(form_frame, text="Prazo (DD-MM-YYYY):", font=("Roboto", 12), text_color="#fff").pack(anchor="w")
-        self.meta_deadline_entry = ctk.CTkEntry(form_frame, width=300)
-        self.meta_deadline_entry.pack(anchor="w", pady=5)
-
-        ctk.CTkButton(form_frame, text="Adicionar Meta", command=self.add_goal, width=150).pack(anchor="w", pady=10)
-
-    def create_goal_list(self):
-        # Cria um frame separado para a lista de metas
-        metas_frame = ctk.CTkFrame(self.main_area, fg_color="#232323")
-        metas_frame.pack(pady=10, padx=10, fill="both", expand=True)
-
-        # Cabeçalho da tabela
-        headers = ["Meta", "Valor Alvo", "Valor Atual", "Prazo", "Progresso", "Editar", "Excluir"]
-        for j, h in enumerate(headers):
-            header = ctk.CTkLabel(metas_frame, text=h, font=("Roboto", 12, "bold"), text_color="#90caf9", fg_color="#1a1a1a", width=14)
-            header.grid(row=0, column=j, padx=1, pady=1, sticky="nsew")
-            metas_frame.grid_columnconfigure(j, weight=1)
-
-        # Obtém as metas do controlador
-        metas = self.goal_controller.get_goals()
-
-        if not metas:
-            ctk.CTkLabel(metas_frame, text="Nenhuma meta cadastrada.", font=("Roboto", 12), text_color="#bbb").grid(row=1, column=0, columnspan=len(headers), pady=10, sticky="nsew")
-            return
-
-        for i, meta in enumerate(metas):
-            bg = "#232323" if i % 2 == 0 else "#1a1a1a"
-            title = meta.get('title', 'Meta')
-            valor_alvo = float(meta.get('target_amount', 0) or 0)
-            valor_atual = float(meta.get('current_amount', 0) or 0)
-            deadline_str = meta.get('deadline', '')
-            status = meta.get('status', 'active')
-            
-            # Exibir prazo no formato DD-MM-YYYY
-            try:
-                from datetime import datetime as _dt
-                deadline = _dt.strptime(deadline_str, '%Y-%m-%d').strftime('%d-%m-%Y') if deadline_str else ''
-            except Exception:
-                deadline = deadline_str or ''
-                
-            progresso = (valor_atual / valor_alvo) * 100 if valor_alvo > 0 else 0
-
-            ctk.CTkLabel(metas_frame, text=title, font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=0, padx=1, pady=1, sticky="nsew")
-            ctk.CTkLabel(metas_frame, text=f"R$ {valor_alvo:.2f}", font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=1, padx=1, pady=1, sticky="nsew")
-            ctk.CTkLabel(metas_frame, text=f"R$ {valor_atual:.2f}", font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=2, padx=1, pady=1, sticky="nsew")
-            ctk.CTkLabel(metas_frame, text=deadline, font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=3, padx=1, pady=1, sticky="nsew")
-            ctk.CTkLabel(metas_frame, text=f"{progresso:.1f}%", font=("Roboto", 12), text_color="#fff", fg_color=bg).grid(row=i+1, column=4, padx=1, pady=1, sticky="nsew")
-
-            edit_btn = ctk.CTkButton(metas_frame, text="Editar", width=60, command=lambda m=meta: self.edit_goal(m))
-            edit_btn.grid(row=i+1, column=5, padx=1, pady=1, sticky="nsew")
-
-            del_btn = ctk.CTkButton(metas_frame, text="Excluir", width=60, fg_color="#E53935", hover_color="#b71c1c", command=lambda m=meta: self.delete_goal(m))
-            del_btn.grid(row=i+1, column=6, padx=1, pady=1, sticky="nsew")
-
-
     def create_report_options(self):
         from src.views.components.action_card import ModernActionCard
 
@@ -937,62 +838,6 @@ class MainView(ctk.CTkFrame):
             height=180
         )
         card_backup.grid(row=3, column=2, padx=10, pady=10, sticky="ew")
-
-    def create_chat_area(self):
-        # Área de chat
-        chat_frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
-        chat_frame.pack(pady=10, padx=10, fill="both", expand=True)
-
-        # Título e descrição
-        title_frame = ctk.CTkFrame(chat_frame, fg_color="transparent")
-        title_frame.pack(fill="x", pady=(0, 10))
-        
-        ctk.CTkLabel(title_frame, text="🤖 Assistente Financeiro FinBot", font=("Roboto", 18, "bold"), text_color="#4CAF50").pack(anchor="w")
-        ctk.CTkLabel(title_frame, text="Seu mentor financeiro pessoal - pergunte sobre economia, investimentos e metas!", 
-                    font=("Roboto", 12), text_color="#bbb").pack(anchor="w", pady=(5, 0))
-
-        # Sugestões de perguntas
-        suggestions_frame = ctk.CTkFrame(chat_frame, fg_color="#2b2b2b")
-        suggestions_frame.pack(fill="x", pady=(0, 10))
-        
-        ctk.CTkLabel(suggestions_frame, text="💡 Perguntas Sugeridas:", font=("Roboto", 14, "bold"), text_color="#fff").pack(anchor="w", padx=10, pady=(10, 5))
-        
-        # Botões de sugestões
-        suggestions_buttons = ctk.CTkFrame(suggestions_frame, fg_color="transparent")
-        suggestions_buttons.pack(fill="x", padx=10, pady=(0, 10))
-        
-        suggestions = [
-            "Como economizar dinheiro?",
-            "Onde investir meu dinheiro?",
-            "Como sair do negativo?",
-            "Dicas para orçamento",
-            "Análise dos meus gastos"
-        ]
-        
-        for i, suggestion in enumerate(suggestions):
-            btn = ctk.CTkButton(suggestions_buttons, text=suggestion, 
-                               command=lambda s=suggestion: self._ask_suggestion(s),
-                               width=150, height=30, font=("Roboto", 10))
-            btn.grid(row=i//3, column=i%3, padx=5, pady=2, sticky="w")
-
-        # Área de entrada
-        input_frame = ctk.CTkFrame(chat_frame, fg_color="transparent")
-        input_frame.pack(fill="x", pady=(0, 10))
-        
-        self.chat_input = ctk.CTkEntry(input_frame, placeholder_text="Digite sua pergunta sobre finanças...", 
-                                      width=500, height=40, font=("Roboto", 12))
-        self.chat_input.pack(side="left", padx=(0, 10))
-        self.chat_input.bind("<Return>", lambda e: self.send_chat_message())
-
-        ctk.CTkButton(input_frame, text="Enviar", command=self.send_chat_message, 
-                     width=100, height=40, font=("Roboto", 12, "bold")).pack(side="left")
-
-        # Área de saída do chat
-        self.chat_output = ctk.CTkScrollableFrame(chat_frame, width=700, height=400, fg_color="#232323")
-        self.chat_output.pack(fill="both", expand=True, pady=(0, 10))
-        
-        # Mensagem de boas-vindas
-        self._add_chat_message("FinBot", "👋 Olá! Sou seu assistente financeiro pessoal. Como posso te ajudar hoje?", "bot")
 
     def add_transaction(self):
         tipo = tipo_para_en(self.tipo_var.get())
@@ -1309,18 +1154,19 @@ class MainView(ctk.CTkFrame):
         prazo_entry.pack(pady=5)
 
         def salvar_edicao():
+            from src.utils.message_utils import MessageUtils
             nome = nome_entry.get()
             valor_alvo = valor_entry.get()
             prazo = prazo_entry.get()
 
             if not nome or not valor_alvo or not prazo:
-                print("Preencha todos os campos!")
+                MessageUtils.show_error(edit_win, "Preencha todos os campos!")
                 return
 
             try:
                 valor_alvo = float(valor_alvo)
             except ValueError:
-                print("Valor inválido! Insira um número válido.")
+                MessageUtils.show_error(edit_win, "Valor inválido! Insira um número válido.")
                 return
 
             # Converte o prazo para o formato YYYY-MM-DD antes de salvar
@@ -1719,34 +1565,6 @@ class MainView(ctk.CTkFrame):
         except:
             pass
     
-    def _split_preserving_line_breaks(self, text):
-        """Divide o texto preservando quebras de linha explícitas"""
-        if not text:
-            return [""]
-        
-        # Divide por quebras de linha
-        lines = text.split('\n')
-        result = []
-        
-        for line in lines:
-            # Se a linha for muito longa (mais de 80 caracteres), quebra por palavras
-            if len(line) > 80:
-                words = line.split()
-                current_line = ""
-                for word in words:
-                    if len(current_line + " " + word) <= 80:
-                        current_line += " " + word if current_line else word
-                    else:
-                        if current_line:
-                            result.append(current_line)
-                        current_line = word
-                if current_line:
-                    result.append(current_line)
-            else:
-                result.append(line)
-        
-        return result
-
     def logout(self):
         """Desloga o usuário e retorna à tela de login."""
         self.closed = True
@@ -1770,12 +1588,6 @@ class MainView(ctk.CTkFrame):
         for widget in self.main_area.winfo_children():
             widget.destroy()
 
-    def get_goals(self):
-        # Exemplo de retorno esperado
-        return [
-            {"nome": "Meta 1", "valor_alvo": 1000, "valor_atual": 500, "deadline": "2025-12-31"},
-            {"nome": "Meta 2", "valor_alvo": 2000, "valor_atual": 1500, "deadline": "2025-11-30"}
-        ]
     def suggest_category_ml(self, event=None):
         description = self.desc_entry.get()
         if len(description) < 3: return

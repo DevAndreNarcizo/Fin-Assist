@@ -2,8 +2,6 @@ from src.config.supabase_client import get_supabase_client
 from src.utils.logger import get_controller_logger
 from src.utils.oauth_handler import OAuthHandler
 from src.utils.security import SecurityValidator, rate_limiter
-import hashlib
-import time
 
 class User:
     """Classe de compatibilidade para manter a interface do usuário antigo"""
@@ -79,20 +77,27 @@ class AuthController:
                 "email": email,
                 "password": password
             })
-            
+
             if response.user:
-                # 2. Cria profile
+                # 2. Cria profile (operação atômica — falha aqui = falha no cadastro)
                 try:
                     self.supabase.table('profiles').insert({
                         'id': response.user.id,
                         'username': username,
+                        'email': email,
                     }).execute()
                 except Exception as ex:
-                    self.logger.warning(f"Erro ao criar profile: {ex}")
-                
+                    self.logger.error(f"Erro ao criar profile, revertendo cadastro: {ex}")
+                    # Rollback: tenta remover o auth user órfão
+                    try:
+                        self.supabase.auth.admin.delete_user(response.user.id)
+                    except Exception:
+                        self.logger.error(f"Falha ao reverter auth user {response.user.id}")
+                    return {"success": False, "error": "Erro ao finalizar cadastro. Tente novamente."}
+
                 self.logger.info(f"Registro sucesso: {email}")
                 return {"success": True, "user": User(response.user.id, response.user.email, username)}
-            
+
             return {"success": False, "error": "Falha ao criar conta"}
             
         except Exception as e:
@@ -123,15 +128,27 @@ class AuthController:
                 
                 if response and response.user:
                     self.logger.info(f"Login Google sucesso: {response.user.email}")
-                    # Tenta obter username do profile ou usa email
+                    username = response.user.email.split('@')[0]
+
+                    # Tenta obter profile existente
                     try:
                         profile = self.supabase.table('profiles').select('username').eq('id', response.user.id).single().execute()
-                        username = profile.data['username'] if profile.data else response.user.email.split('@')[0]
-                    except:
-                        username = response.user.email.split('@')[0]
-                        
+                        if profile.data:
+                            username = profile.data['username']
+                    except Exception:
+                        # Profile não existe — cria automaticamente (primeiro login Google)
+                        try:
+                            self.supabase.table('profiles').insert({
+                                'id': response.user.id,
+                                'username': username,
+                                'email': response.user.email,
+                            }).execute()
+                            self.logger.info(f"Profile criado para Google user: {response.user.email}")
+                        except Exception as profile_err:
+                            self.logger.warning(f"Erro ao criar profile para Google user: {profile_err}")
+
                     return {
-                        "success": True, 
+                        "success": True,
                         "user": User(response.user.id, response.user.email, username)
                     }
             

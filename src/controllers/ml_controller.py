@@ -8,6 +8,20 @@ import os
 import json
 from datetime import datetime
 
+# Mapeamento de severidade por faixa de anomaly_score (0 = mais anômalo)
+_SEVERITY_THRESHOLDS = [
+    (0.3, 'high'),    # score < 0.3 → alta severidade
+    (0.6, 'medium'),  # score < 0.6 → média
+]
+_DEFAULT_SEVERITY = 'low'
+
+
+def _score_to_severity(score: float) -> str:
+    for threshold, severity in _SEVERITY_THRESHOLDS:
+        if score < threshold:
+            return severity
+    return _DEFAULT_SEVERITY
+
 
 class MLController:
     """Controla as operações de Machine Learning do usuário."""
@@ -57,6 +71,11 @@ class MLController:
     def train_models(self) -> dict:
         """Treina todos os modelos com dados reais do Supabase.
 
+        Cada modelo recebe apenas as transações relevantes ao seu propósito:
+        - SpendingPredictor: apenas 'expense' (previsão de gastos)
+        - CategoryClassifier: todas as transações (categorização genérica)
+        - AnomalyDetector: 'expense' e 'investment' (detecção de saídas anômalas)
+
         Returns:
             Dict com resultados de cada modelo e possíveis erros.
         """
@@ -65,21 +84,26 @@ class MLController:
                 .select('*') \
                 .eq('user_id', self.user_id) \
                 .execute()
-            transactions = response.data or []
+            all_transactions = response.data or []
         except Exception as exc:
             self.logger.error(f"Erro ao buscar transações para treino: {exc}")
             return {"error": f"Não foi possível buscar os dados: {exc}"}
 
+        # Filtra por tipo para cada modelo
+        expense_transactions = [t for t in all_transactions if t.get('type') == 'expense']
+        outflow_transactions = [t for t in all_transactions if t.get('type') in ('expense', 'investment')]
+
         results: dict = {}
 
-        # --- Spending Predictor ---
-        if len(transactions) < SpendingPredictor.MIN_SAMPLES if hasattr(SpendingPredictor, 'MIN_SAMPLES') else 30:
+        # --- Spending Predictor (apenas despesas) ---
+        min_spending = getattr(SpendingPredictor, 'MIN_SAMPLES', 30)
+        if len(expense_transactions) < min_spending:
             results['spending'] = {
                 "error": f"Dados insuficientes para previsão de gastos "
-                         f"(mínimo 30, atual: {len(transactions)})"
+                         f"(mínimo {min_spending} despesas, atual: {len(expense_transactions)})"
             }
         else:
-            res_spending = self.spending_predictor.train(transactions)
+            res_spending = self.spending_predictor.train(expense_transactions)
             if 'error' not in res_spending:
                 try:
                     self.spending_predictor.save_model(self._model_path('spending'))
@@ -87,14 +111,15 @@ class MLController:
                     self.logger.error(f"Erro ao salvar SpendingPredictor: {exc}")
             results['spending'] = res_spending
 
-        # --- Category Classifier ---
-        if len(transactions) < CategoryClassifier.MIN_SAMPLES if hasattr(CategoryClassifier, 'MIN_SAMPLES') else 20:
+        # --- Category Classifier (todas as transações — categorização genérica) ---
+        min_category = getattr(CategoryClassifier, 'MIN_SAMPLES', 20)
+        if len(all_transactions) < min_category:
             results['category'] = {
                 "error": f"Dados insuficientes para categorização automática "
-                         f"(mínimo 20, atual: {len(transactions)})"
+                         f"(mínimo {min_category}, atual: {len(all_transactions)})"
             }
         else:
-            res_category = self.category_classifier.train(transactions)
+            res_category = self.category_classifier.train(all_transactions)
             if 'error' not in res_category:
                 try:
                     self.category_classifier.save_model(self._model_path('category'))
@@ -102,14 +127,14 @@ class MLController:
                     self.logger.error(f"Erro ao salvar CategoryClassifier: {exc}")
             results['category'] = res_category
 
-        # --- Anomaly Detector ---
-        if len(transactions) < AnomalyDetector.MIN_SAMPLES:
+        # --- Anomaly Detector (despesas + investimentos — saídas de caixa) ---
+        if len(outflow_transactions) < AnomalyDetector.MIN_SAMPLES:
             results['anomaly'] = {
                 "error": f"Dados insuficientes para detecção de anomalias "
-                         f"(mínimo {AnomalyDetector.MIN_SAMPLES}, atual: {len(transactions)})"
+                         f"(mínimo {AnomalyDetector.MIN_SAMPLES}, atual: {len(outflow_transactions)})"
             }
         else:
-            res_anomaly = self.anomaly_detector.train(transactions)
+            res_anomaly = self.anomaly_detector.train(outflow_transactions)
             if 'error' not in res_anomaly:
                 try:
                     self.anomaly_detector.save_model(self._model_path('anomaly'))
@@ -155,7 +180,7 @@ class MLController:
         return self.category_classifier.predict(description)
 
     def detect_anomalies(self, transactions: list | None = None) -> list:
-        """Detecta transações anômalas.
+        """Detecta transações anômalas e persiste alertas no banco.
 
         Se `transactions` não for fornecido, busca do Supabase.
         Retorna lista de transações anômalas com score.
@@ -171,8 +196,60 @@ class MLController:
                 self.logger.error(f"Erro ao buscar transações para anomalia: {exc}")
                 return []
 
-        return self.anomaly_detector.detect(transactions)
+        anomalies = self.anomaly_detector.detect(transactions)
+
+        # Persiste alertas na tabela anomaly_alerts
+        self._persist_anomaly_alerts(anomalies)
+
+        return anomalies
+
+    def _persist_anomaly_alerts(self, anomalies: list) -> None:
+        """Salva anomalias detectadas na tabela anomaly_alerts (sem duplicar)."""
+        if not anomalies:
+            return
+        try:
+            # Busca IDs de transações já alertadas para este usuário
+            existing = self.supabase.table('anomaly_alerts') \
+                .select('transaction_id') \
+                .eq('user_id', self.user_id) \
+                .execute()
+            existing_ids = {r['transaction_id'] for r in (existing.data or [])}
+
+            new_alerts = []
+            for anomaly in anomalies:
+                trans_id = anomaly.get('id')
+                if not trans_id or trans_id in existing_ids:
+                    continue
+                score = anomaly.get('anomaly_score', 0.5)
+                new_alerts.append({
+                    'user_id': self.user_id,
+                    'transaction_id': trans_id,
+                    'anomaly_score': score,
+                    'severity': _score_to_severity(score),
+                    'description': f"Transação anômala: {anomaly.get('category', '')} "
+                                   f"R$ {anomaly.get('amount', 0):.2f} em {anomaly.get('date', '')}",
+                })
+
+            if new_alerts:
+                self.supabase.table('anomaly_alerts').insert(new_alerts).execute()
+                self.logger.info(f"{len(new_alerts)} novos alertas de anomalia salvos")
+        except Exception as exc:
+            self.logger.warning(f"Erro ao persistir alertas de anomalia: {exc}")
 
     def check_single_transaction_anomaly(self, transaction: dict) -> dict:
-        """Verifica se uma transação recém-adicionada é anômala."""
-        return self.anomaly_detector.detect_single(transaction)
+        """Verifica se uma transação recém-adicionada é anômala.
+
+        Se for anômala, persiste o alerta automaticamente.
+        """
+        result = self.anomaly_detector.detect_single(transaction)
+
+        if result.get('is_anomaly') and transaction.get('id'):
+            self._persist_anomaly_alerts([{
+                'id': transaction['id'],
+                'anomaly_score': result['anomaly_score'],
+                'category': transaction.get('category', ''),
+                'amount': transaction.get('amount', 0),
+                'date': transaction.get('date', ''),
+            }])
+
+        return result

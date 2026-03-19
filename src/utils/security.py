@@ -58,42 +58,71 @@ class SecurityValidator:
     
     @staticmethod
     def validate_date(date_str: str) -> Tuple[bool, str]:
+        """Valida e normaliza data para formato ISO (YYYY-MM-DD).
+
+        Aceita formatos: YYYY-MM-DD e DD-MM-YYYY.
+        Retorna (True, data_normalizada_iso) ou (False, mensagem_erro).
+        """
+        # Tenta formato ISO primeiro
         try:
-            datetime.strptime(date_str, '%Y-%m-%d')
-            return True, ""
+            parsed = datetime.strptime(date_str, '%Y-%m-%d')
+            return True, parsed.strftime('%Y-%m-%d')
         except ValueError:
-            try:
-                datetime.strptime(date_str, '%d-%m-%Y')
-                return True, ""
-            except ValueError:
-                return False, "Formato de data inválido"
+            pass
+        # Tenta formato display brasileiro
+        try:
+            parsed = datetime.strptime(date_str, '%d-%m-%Y')
+            return True, parsed.strftime('%Y-%m-%d')
+        except ValueError:
+            return False, "Formato de data inválido (use YYYY-MM-DD ou DD-MM-YYYY)"
 
 class RateLimiter:
-    """Sistema de rate limiting para prevenir abuso"""
-    
+    """Sistema de rate limiting para prevenir abuso.
+
+    Suporta limites diferenciados por tipo de operação.
+    Operações sensíveis (login, signup) têm limites mais restritivos.
+    """
+
+    # Limites padrão por prefixo de operação (max_requests, window_seconds)
+    _OPERATION_LIMITS = {
+        'login':     (5, 60),      # 5 tentativas/min — brute-force protection
+        'signup':    (3, 60),      # 3 cadastros/min
+        'chat':      (30, 60),     # 30 mensagens/min
+        'add_trans':  (60, 60),    # 60 transações/min
+    }
+
     def __init__(self):
-        self._requests = {}
+        self._requests: Dict[str, List[float]] = {}
         self._lock = threading.Lock()
-        self.max_requests = int(os.getenv('RATE_LIMIT_REQUESTS', 100))
-        self.window_seconds = int(os.getenv('RATE_LIMIT_WINDOW', 60))
-    
+        self.default_max_requests = int(os.getenv('RATE_LIMIT_REQUESTS', 100))
+        self.default_window_seconds = int(os.getenv('RATE_LIMIT_WINDOW', 60))
+
+    def _get_limits(self, identifier: str) -> Tuple[int, int]:
+        """Retorna (max_requests, window_seconds) com base no prefixo da operação."""
+        for prefix, limits in self._OPERATION_LIMITS.items():
+            if identifier.startswith(prefix):
+                return limits
+        return (self.default_max_requests, self.default_window_seconds)
+
     def is_allowed(self, identifier: str) -> bool:
+        max_requests, window_seconds = self._get_limits(identifier)
+
         with self._lock:
             now = time.time()
-            
+
             if identifier not in self._requests:
                 self._requests[identifier] = []
-            
-            # Remove requests antigas
+
+            # Remove requests fora da janela
             self._requests[identifier] = [
                 req_time for req_time in self._requests[identifier]
-                if now - req_time < self.window_seconds
+                if now - req_time < window_seconds
             ]
-            
+
             # Verifica limite
-            if len(self._requests[identifier]) >= self.max_requests:
+            if len(self._requests[identifier]) >= max_requests:
                 return False
-            
+
             # Adiciona nova request
             self._requests[identifier].append(now)
             return True

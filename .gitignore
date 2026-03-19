@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables (secrets)
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# ML model files (user-specific, regenerated at runtime)
+*.pkl
+
+# Exports and backups (user data)
+exports/
+backups/
+
+# Database (legacy SQLite)
+database/
+*.db
+
+# Distribution
+*.tar.gz
+*.whl

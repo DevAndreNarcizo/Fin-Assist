@@ -7,9 +7,9 @@ import customtkinter as ctk
 class ChartGenerator:
     def __init__(self):
         self.colors = {
-            'income': '#43A047',      # Verde
-            'expense': '#E53935',     # Vermelho
-            'investment': '#FBC02D'   # Amarelo
+            'income': '#3fb950',      # Verde
+            'expense': '#f85149',     # Vermelho
+            'investment': '#d29922'   # Amarelo
         }
     
     def create_monthly_pie_chart(self, transactions, master_frame):
@@ -49,9 +49,9 @@ class ChartGenerator:
             
         # Cria o gráfico
         fig, ax = plt.subplots(figsize=(4, 4), dpi=100)
-        ax.pie(valores, labels=labels, autopct='%1.1f%%', colors=cores, textprops={'color':"w"})
-        ax.set_title('Distribuição Financeira do Mês', color='#fff')
-        fig.patch.set_facecolor('#232323')
+        ax.pie(valores, labels=labels, autopct='%1.1f%%', colors=cores, textprops={'color':"w", 'fontsize': 11})
+        ax.set_title('Distribuicao Financeira do Mes', color='#ccc', fontsize=13, fontweight='bold', pad=12)
+        fig.patch.set_facecolor('#161b22')
         
         # Cria canvas
         canvas = FigureCanvasTkAgg(fig, master=master_frame)
@@ -91,43 +91,57 @@ class ChartGenerator:
         ranking = sorted(gastos.items(), key=lambda x: x[1], reverse=True)
         
         # Cria frame para o ranking
-        ranking_frame = ctk.CTkFrame(master_frame, fg_color="#232323")
-        ctk.CTkLabel(ranking_frame, text="Principais Gastos do Mês", 
-                    font=("Roboto", 14, "bold"), text_color="#fff").pack(anchor="w", pady=(0,8))
-        
+        ranking_frame = ctk.CTkFrame(master_frame, fg_color="transparent")
+        ctk.CTkLabel(ranking_frame, text="Principais Gastos do Mes",
+                    font=("Roboto", 14, "bold"), text_color="#fff").pack(anchor="w", pady=(10, 12), padx=10)
+
         if ranking:
+            total_gastos = sum(v for _, v in ranking[:8])
             for i, (cat, val) in enumerate(ranking[:8]):
-                ctk.CTkLabel(ranking_frame, text=f"{i+1}. {cat}: R$ {val:.2f}", 
-                           font=("Roboto", 12), text_color="#fff").pack(anchor="w")
+                item = ctk.CTkFrame(ranking_frame, fg_color="#1c2333" if i % 2 == 0 else "transparent", corner_radius=6)
+                item.pack(fill="x", padx=10, pady=1)
+
+                pct = (val / total_gastos * 100) if total_gastos > 0 else 0
+                ctk.CTkLabel(item, text=cat, font=("Roboto", 12), text_color="#ddd",
+                             anchor="w").pack(side="left", padx=(10, 0), pady=6)
+                ctk.CTkLabel(item, text=f"R$ {val:,.2f}", font=("Roboto", 12, "bold"),
+                             text_color="#f85149", anchor="e").pack(side="right", padx=(0, 10))
+                ctk.CTkLabel(item, text=f"{pct:.0f}%", font=("Roboto", 10),
+                             text_color="#777", anchor="e").pack(side="right", padx=(0, 8))
         else:
-            ctk.CTkLabel(ranking_frame, text="Nenhuma despesa registrada.", 
-                         font=("Roboto", 12), text_color="#bbb").pack(anchor="w")
+            ctk.CTkLabel(ranking_frame, text="Nenhuma despesa registrada.",
+                         font=("Roboto", 12), text_color="#666").pack(anchor="w", padx=10, pady=20)
         
         return ranking_frame
     
     def create_monthly_charts(self, transactions, master_frame):
         """Cria layout completo com gráfico de pizza e ranking de gastos"""
+        # Título da seção
+        ctk.CTkLabel(master_frame, text="Visao Geral do Mes",
+                     font=("Roboto", 16, "bold"), text_color="#fff").pack(anchor="w", padx=20, pady=(16, 8))
+
         # Layout: gráfico à esquerda, ranking à direita
         chart_content = ctk.CTkFrame(master_frame, fg_color="transparent")
-        chart_content.pack(fill="both", expand=True)
+        chart_content.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         chart_content.grid_columnconfigure(0, weight=1)
         chart_content.grid_columnconfigure(1, weight=1)
-        
+        chart_content.grid_rowconfigure(0, weight=1)
+
         # Gráfico de pizza
         pie_canvas = self.create_monthly_pie_chart(transactions, chart_content)
         if pie_canvas:
-            pie_canvas.get_tk_widget().grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+            pie_canvas.get_tk_widget().grid(row=0, column=0, padx=6, pady=6, sticky="nsew")
         else:
-            empty_frame = ctk.CTkFrame(chart_content, fg_color="transparent")
-            empty_frame.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
-            ctk.CTkLabel(empty_frame, text="📊", font=("TkDefaultFont", 48), text_color="#444").pack(pady=(30, 5))
-            ctk.CTkLabel(empty_frame, text="Sem transações no mês atual",
-                         font=("Roboto", 14), text_color="#888").pack()
-            ctk.CTkLabel(empty_frame, text="Adicione transações para ver os gráficos.",
-                         font=("Roboto", 11), text_color="#555").pack()
-        
+            empty_frame = ctk.CTkFrame(chart_content, fg_color="#1c2333", corner_radius=10)
+            empty_frame.grid(row=0, column=0, padx=6, pady=6, sticky="nsew")
+            ctk.CTkLabel(empty_frame, text="📊", font=("TkDefaultFont", 40), text_color="#444").pack(pady=(30, 8))
+            ctk.CTkLabel(empty_frame, text="Sem transacoes no mes atual",
+                         font=("Roboto", 13), text_color="#666").pack()
+            ctk.CTkLabel(empty_frame, text="Adicione transacoes para ver os graficos.",
+                         font=("Roboto", 11), text_color="#555").pack(pady=(4, 30))
+
         # Ranking de gastos
         ranking_frame = self.create_expense_ranking(transactions, chart_content)
-        ranking_frame.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
-        
+        ranking_frame.grid(row=0, column=1, padx=6, pady=6, sticky="nsew")
+
         return chart_content

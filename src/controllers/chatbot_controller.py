@@ -3,7 +3,7 @@ import re
 import json
 from pathlib import Path
 from datetime import datetime, timedelta
-from google import genai
+import google.generativeai as genai
 from dotenv import load_dotenv
 from src.utils.logger import get_controller_logger
 from src.utils.security import rate_limiter, SecurityValidator

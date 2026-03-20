@@ -79,9 +79,9 @@ class TransactionController:
             # Insere no Supabase
             self.supabase.table("transactions").insert(data).execute()
 
-            # Invalida cache relacionado
-            app_cache.invalidate(f"transactions_{self.user.id}")
-            app_cache.invalidate(f"balance_{self.user.id}")
+            # Invalida cache relacionado (usa novo formato: prefix:user_id)
+            app_cache.invalidate(f"transactions:{self.user.id}")
+            app_cache.invalidate(f"balance:{self.user.id}")
 
             # Se vinculada a uma meta, atualiza progresso automaticamente
             if goal_id:
@@ -147,12 +147,20 @@ class TransactionController:
                 .eq("id", trans_id)\
                 .eq("user_id", self.user.id)\
                 .execute()
+            # Debug: log completo quando a resposta não contém dados esperados
             if not response.data:
+                try:
+                    self.logger.debug(f"Delete response repr: {repr(response)}")
+                    err = getattr(response, 'error', None)
+                    if err:
+                        self.logger.debug(f"Delete response error: {err}")
+                except Exception:
+                    self.logger.debug("Não foi possível inspecionar o objeto de resposta do Supabase")
                 self.logger.warning(f"Transação {trans_id} não encontrada ou não pertence ao usuário")
                 return False
             # Invalida cache após deleção
-            app_cache.invalidate(f"transactions_{self.user.id}")
-            app_cache.invalidate(f"balance_{self.user.id}")
+            app_cache.invalidate(f"transactions:{self.user.id}")
+            app_cache.invalidate(f"balance:{self.user.id}")
             self.logger.info(f"Transação {trans_id} deletada")
             return True
         except Exception as e:
@@ -191,8 +199,8 @@ class TransactionController:
                 .eq("user_id", self.user.id)\
                 .execute()
             # Invalida cache após atualização
-            app_cache.invalidate(f"transactions_{self.user.id}")
-            app_cache.invalidate(f"balance_{self.user.id}")
+            app_cache.invalidate(f"transactions:{self.user.id}")
+            app_cache.invalidate(f"balance:{self.user.id}")
             self.logger.info(f"Transação {trans_id} atualizada")
             return True
         except Exception as e:

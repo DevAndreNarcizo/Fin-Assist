@@ -97,9 +97,20 @@ def cached_operation(cache_key_prefix: str, ttl: int = None):
     """Decorator para cachear operações"""
     def decorator(func):
         def wrapper(*args, **kwargs):
+            # Inclui user_id na chave de cache quando disponível (args[0] == self)
+            user_id = None
+            try:
+                if args and hasattr(args[0], 'user') and getattr(args[0].user, 'id', None):
+                    user_id = getattr(args[0].user, 'id')
+            except Exception:
+                user_id = None
+
             # Gera chave de cache determinística (hashlib em vez de hash())
-            key_data = f"{cache_key_prefix}:{json.dumps(str(args))}:{json.dumps(str(kwargs))}"
-            cache_key = f"{cache_key_prefix}:{hashlib.md5(key_data.encode()).hexdigest()}"
+            key_payload = json.dumps({'args': str(args[1:]), 'kwargs': kwargs}, sort_keys=True)
+            if user_id:
+                cache_key = f"{cache_key_prefix}:{user_id}:{hashlib.md5(key_payload.encode()).hexdigest()}"
+            else:
+                cache_key = f"{cache_key_prefix}:{hashlib.md5(key_payload.encode()).hexdigest()}"
 
             # Tenta buscar no cache
             cached_result = app_cache.get(cache_key)

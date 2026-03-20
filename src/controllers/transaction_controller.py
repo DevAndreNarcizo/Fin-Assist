@@ -2,26 +2,30 @@ from src.config.supabase_client import get_supabase_client
 from src.utils.logger import get_controller_logger
 from src.utils.security import SecurityValidator, InputSanitizer, rate_limiter
 from src.utils.cache import app_cache, QueryOptimizer, cached_operation
-from src.controllers.ml_controller import MLController
 from datetime import datetime
-from typing import Optional, List, Dict
-import pandas as pd
+from typing import List, Dict
+
 
 class TransactionController:
     def __init__(self, user):
-        # O user agora vem do Supabase Auth (session), mas por compatibilidade mantemos objeto similar
-        self.user = user 
+        self.user = user
         self.supabase = get_supabase_client()
         self.logger = get_controller_logger()
-        # Inicializa ML Controller
-        try:
-            self.ml_controller = MLController(user.id)
-        except Exception:
-            self.ml_controller = None
-            self.logger.warning("ML Controller não pode ser inicializado")
+        self._ml_controller = None
+
+    @property
+    def ml_controller(self):
+        if self._ml_controller is None:
+            try:
+                from src.controllers.ml_controller import MLController
+                self._ml_controller = MLController(self.user.id)
+            except Exception:
+                self.logger.warning("ML Controller não pode ser inicializado")
+        return self._ml_controller
 
     def add_transaction(self, type: str, category: str, amount: float, description: str = None,
-                        date: str = None, subcategory: str = None, goal_id: str = None) -> bool:
+                        date: str = None, subcategory: str = None, goal_id: str = None,
+                        installment_current: int = None, installment_total: int = None) -> bool:
         """Adiciona nova transação com validação robusta e rate limiting.
 
         Args:
@@ -75,6 +79,14 @@ class TransactionController:
             # Vinculação opcional a meta financeira
             if goal_id:
                 data["goal_id"] = goal_id
+
+            # Parcelamento opcional
+            if installment_current is not None and installment_total is not None:
+                if installment_current < 1 or installment_total < 1 or installment_current > installment_total:
+                    self.logger.error(f"Parcela inválida: {installment_current}/{installment_total}")
+                    return False
+                data["installment_current"] = int(installment_current)
+                data["installment_total"] = int(installment_total)
 
             # Insere no Supabase
             self.supabase.table("transactions").insert(data).execute()
@@ -167,7 +179,8 @@ class TransactionController:
             self.logger.error(f"Erro deletar: {e}")
             return False
 
-    def update_transaction(self, trans_id: str, type: str, category: str, subcategory: str, amount: float, description: str, date: str) -> bool:
+    def update_transaction(self, trans_id: str, type: str, category: str, subcategory: str, amount: float, description: str, date: str,
+                           installment_current: int = None, installment_total: int = None) -> bool:
         try:
             # Validações antes de atualizar
             if not InputSanitizer.validate_transaction_type(type):
@@ -192,7 +205,9 @@ class TransactionController:
                 "subcategory": SecurityValidator.sanitize_string(subcategory or "", 100),
                 "amount": float(amount),
                 "description": SecurityValidator.sanitize_string(description or "", 200),
-                "date": date
+                "date": date,
+                "installment_current": int(installment_current) if installment_current else None,
+                "installment_total": int(installment_total) if installment_total else None,
             }
             self.supabase.table("transactions").update(data)\
                 .eq("id", trans_id)\
@@ -208,11 +223,17 @@ class TransactionController:
             return False
             
     def get_category_summary(self, start_date=None, end_date=None):
-        # Reimplementar lógica de sumarização ou usar View do Supabase
-        # Por simplicidade, processa no Python por enquanto
+        """Sumariza transações por categoria sem depender de pandas."""
         data = self.get_transactions(start_date, end_date)
-        df = pd.DataFrame(data)
-        if df.empty: return []
-        
-        summary = df.groupby(['category', 'type'])['amount'].agg(['sum', 'count']).reset_index()
-        return summary.values.tolist() # Mantém compatibilidade com retorno de lista de tuplas anterior se necessário
+        if not data:
+            return []
+
+        agg = {}
+        for t in data:
+            key = (t.get('category', 'Outros'), t.get('type', ''))
+            if key not in agg:
+                agg[key] = {'sum': 0.0, 'count': 0}
+            agg[key]['sum'] += float(t.get('amount', 0) or 0)
+            agg[key]['count'] += 1
+
+        return [[cat, tipo, v['sum'], v['count']] for (cat, tipo), v in agg.items()]

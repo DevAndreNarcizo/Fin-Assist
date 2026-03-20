@@ -4,7 +4,6 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 import joblib
 import os
-from datetime import datetime
 
 
 class AnomalyDetector:
@@ -14,33 +13,30 @@ class AnomalyDetector:
     temporal difere significativamente do histórico do usuário.
     """
 
-    # Mínimo de transações para treinar
     MIN_SAMPLES = 20
 
     def __init__(self, contamination: float = 0.05):
-        """
-        Args:
-            contamination: Proporção esperada de anomalias (0.0 a 0.5).
-                           5% é um valor conservador para finanças pessoais.
-        """
         self.contamination = contamination
         self.model = IsolationForest(
-            n_estimators=100,
+            n_estimators=200,
             contamination=contamination,
+            max_samples='auto',
             random_state=42,
             n_jobs=-1,
         )
         self.scaler = StandardScaler()
         self.is_trained = False
-        self._feature_columns = ['amount', 'month', 'day_of_week', 'day_of_month']
+        self._feature_columns = [
+            'amount', 'month', 'day_of_week', 'day_of_month',
+            'amount_zscore', 'amount_log', 'is_weekend',
+            'amount_ratio_mean', 'category_enc',
+        ]
+        self._category_map = {}
+        self._train_stats = {}
 
-    # ------------------------------------------------------------------
-    # Preparação de features
-    # ------------------------------------------------------------------
-
-    def _prepare_features(self, transactions_df: pd.DataFrame) -> pd.DataFrame:
-        """Extrai features numéricas das transações."""
-        df = transactions_df.copy()
+    def _prepare_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Extrai features numéricas avançadas das transações."""
+        df = df.copy()
 
         if not pd.api.types.is_datetime64_any_dtype(df['date']):
             df['date'] = pd.to_datetime(df['date'], errors='coerce')
@@ -50,52 +46,89 @@ class AnomalyDetector:
         df['day_of_month'] = df['date'].dt.day
         df['amount'] = pd.to_numeric(df['amount'], errors='coerce').fillna(0)
 
+        # Z-score do valor
+        mean_amount = self._train_stats.get('mean_amount', df['amount'].mean())
+        std_amount = self._train_stats.get('std_amount', df['amount'].std())
+        if std_amount > 0:
+            df['amount_zscore'] = (df['amount'] - mean_amount) / std_amount
+        else:
+            df['amount_zscore'] = 0.0
+
+        # Log do valor (suaviza distribuição)
+        df['amount_log'] = np.log1p(df['amount'].clip(lower=0))
+
+        # É fim de semana
+        df['is_weekend'] = (df['day_of_week'] >= 5).astype(int)
+
+        # Razão com a média
+        if mean_amount > 0:
+            df['amount_ratio_mean'] = df['amount'] / mean_amount
+        else:
+            df['amount_ratio_mean'] = 1.0
+
+        # Encoding de categoria
+        if 'category' in df.columns:
+            if not self._category_map:
+                cats = df['category'].dropna().unique()
+                self._category_map = {c: i for i, c in enumerate(cats)}
+            df['category_enc'] = df['category'].map(self._category_map).fillna(-1).astype(int)
+        else:
+            df['category_enc'] = 0
+
         return df[self._feature_columns].fillna(0)
 
-    # ------------------------------------------------------------------
-    # Treinamento
-    # ------------------------------------------------------------------
-
-    def train(self, transactions_data: list | pd.DataFrame) -> dict:
-        """Treina o detector de anomalias.
-
-        Args:
-            transactions_data: Lista de dicts ou DataFrame com colunas
-                               'amount' e 'date'.
-
-        Returns:
-            Dict com resultado do treinamento ou chave 'error'.
-        """
+    def train(self, transactions_data) -> dict:
+        """Treina o detector de anomalias com features avançadas."""
         df = pd.DataFrame(transactions_data) if isinstance(transactions_data, list) else transactions_data.copy()
 
         if len(df) < self.MIN_SAMPLES:
             return {"error": f"Dados insuficientes (mínimo {self.MIN_SAMPLES} transações)"}
 
         try:
+            df['amount'] = pd.to_numeric(df.get('amount', 0), errors='coerce').fillna(0)
+
+            # Salva estatísticas do treino
+            self._train_stats = {
+                'mean_amount': float(df['amount'].mean()),
+                'std_amount': float(df['amount'].std()) if len(df) > 1 else 0.0,
+            }
+
+            # Build categories map
+            if 'category' in df.columns:
+                cats = df['category'].dropna().unique()
+                self._category_map = {c: i for i, c in enumerate(cats)}
+
             features = self._prepare_features(df)
             scaled = self.scaler.fit_transform(features)
             self.model.fit(scaled)
             self.is_trained = True
 
+            # Calcula confiança: quão bem o modelo separa normais de anomalias
+            scores = self.model.score_samples(scaled)
+            normal_scores = scores[self.model.predict(scaled) == 1]
+            anomaly_scores = scores[self.model.predict(scaled) == -1]
+
+            if len(anomaly_scores) > 0 and len(normal_scores) > 0:
+                separation = abs(float(np.mean(normal_scores)) - float(np.mean(anomaly_scores)))
+                combined_std = float(np.std(normal_scores) + np.std(anomaly_scores)) / 2
+                if combined_std > 0:
+                    confidence = float(min(1.0, separation / (2 * combined_std)))
+                else:
+                    confidence = 0.95
+            else:
+                confidence = 0.90
+
             return {
                 "success": True,
                 "samples": len(df),
                 "contamination": self.contamination,
+                "confidence": round(confidence, 4),
             }
         except Exception as exc:
             return {"error": f"Erro no treinamento: {exc}"}
 
-    # ------------------------------------------------------------------
-    # Detecção
-    # ------------------------------------------------------------------
-
-    def detect(self, transactions_data: list | pd.DataFrame) -> list[dict]:
-        """Analisa transações e retorna as que são anômalas.
-
-        Returns:
-            Lista de dicts com as transações anômalas e seus scores.
-            Retorna lista vazia se o modelo não estiver treinado.
-        """
+    def detect(self, transactions_data) -> list:
+        """Analisa transações e retorna as que são anômalas."""
         if not self.is_trained:
             return []
 
@@ -108,9 +141,7 @@ class AnomalyDetector:
             features = self._prepare_features(df)
             scaled = self.scaler.transform(features)
 
-            # predict retorna -1 para anomalias e 1 para normais
             labels = self.model.predict(scaled)
-            # score_samples: quanto menor (mais negativo), mais anômalo
             scores = self.model.score_samples(scaled)
 
             anomalies = []
@@ -124,11 +155,9 @@ class AnomalyDetector:
                         "category": row.get("category", ""),
                         "amount": float(row.get("amount", 0)),
                         "description": row.get("description", ""),
-                        # Score normalizado para 0-1 (0 = mais anômalo)
                         "anomaly_score": round(float(1 + score), 4),
                     })
 
-            # Ordena do mais anômalo para o menos
             anomalies.sort(key=lambda x: x["anomaly_score"])
             return anomalies
 
@@ -136,11 +165,7 @@ class AnomalyDetector:
             return []
 
     def detect_single(self, transaction: dict) -> dict:
-        """Verifica se uma única transação é anômala.
-
-        Returns:
-            Dict com 'is_anomaly' (bool) e 'anomaly_score' (float 0-1).
-        """
+        """Verifica se uma única transação é anômala."""
         if not self.is_trained:
             return {"is_anomaly": False, "anomaly_score": 1.0}
 
@@ -149,12 +174,13 @@ class AnomalyDetector:
             return {"is_anomaly": True, "anomaly_score": result[0]["anomaly_score"]}
         return {"is_anomaly": False, "anomaly_score": 1.0}
 
-    # ------------------------------------------------------------------
-    # Persistência
-    # ------------------------------------------------------------------
-
     def save_model(self, path: str) -> None:
-        payload = {"model": self.model, "scaler": self.scaler}
+        payload = {
+            "model": self.model,
+            "scaler": self.scaler,
+            "category_map": self._category_map,
+            "train_stats": self._train_stats,
+        }
         joblib.dump(payload, path)
 
     def load_model(self, path: str) -> None:
@@ -162,4 +188,6 @@ class AnomalyDetector:
             payload = joblib.load(path)
             self.model = payload["model"]
             self.scaler = payload["scaler"]
+            self._category_map = payload.get("category_map", {})
+            self._train_stats = payload.get("train_stats", {})
             self.is_trained = True

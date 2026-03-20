@@ -1,65 +1,77 @@
 import customtkinter as ctk
 
+# Design system colors
+C = {
+    "bg": "#0d1117",
+    "card": "#161b22",
+    "card_hover": "#1c2333",
+    "border": "#30363d",
+    "accent": "#58a6ff",
+    "text": "#e6edf3",
+    "text_sec": "#8b949e",
+}
+
 class ModernActionCard(ctk.CTkFrame):
-    def __init__(self, master, title, description, icon="📄", command=None, color="#232323", hover_color="#333333", **kwargs):
-        super().__init__(master, fg_color=color, corner_radius=15, border_width=1, border_color="#333333", **kwargs)
+    def __init__(self, master, title, description, icon="📄", command=None, accent_color=None, **kwargs):
+        kwargs.pop("height", None)
+        kwargs.pop("color", None)
+        kwargs.pop("hover_color", None)
+        super().__init__(
+            master, fg_color=C["card"], corner_radius=12,
+            border_width=1, border_color=C["border"], **kwargs
+        )
         self.command = command
-        self.hover_color = hover_color
-        self.default_color = color
-        
-        # Eventos de Hover e Click
-        self.bind("<Enter>", self.on_enter)
-        self.bind("<Leave>", self.on_leave)
-        self.bind("<Button-1>", self.on_click)
+        self._accent = accent_color or C["accent"]
 
-        # Layout
-        self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure((0, 1, 2), weight=1)
-        self.pack_propagate(False)
+        self.bind("<Enter>", self._on_enter)
+        self.bind("<Leave>", self._on_leave)
+        self.bind("<Button-1>", self._on_click)
 
-        # Ícone
-        self.icon_lbl = ctk.CTkLabel(
-            self, 
-            text=icon, 
-            font=("Segoe UI Emoji", 32), 
-            text_color="#ffffff"
+        # Inner padding
+        inner = ctk.CTkFrame(self, fg_color="transparent")
+        inner.pack(padx=24, pady=24, fill="both", expand=True)
+        for w in [inner]:
+            w.bind("<Button-1>", self._on_click)
+            w.bind("<Enter>", self._on_enter)
+            w.bind("<Leave>", self._on_leave)
+
+        # Top row: icon badge + title
+        top = ctk.CTkFrame(inner, fg_color="transparent")
+        top.pack(fill="x", anchor="w")
+
+        self._icon_lbl = ctk.CTkLabel(
+            top, text=icon, font=("Segoe UI Emoji", 22),
+            width=44, height=44, corner_radius=10,
+            fg_color=C["card_hover"]
         )
-        self.icon_lbl.pack(pady=(20, 10))
-        self.icon_lbl.bind("<Button-1>", self.on_click)
-        self.icon_lbl.bind("<Enter>", self.on_enter)
-        self.icon_lbl.bind("<Leave>", self.on_leave)
+        self._icon_lbl.pack(side="left", padx=(0, 12))
 
-        # Título
-        self.title_lbl = ctk.CTkLabel(
-            self, 
-            text=title, 
-            font=("Outfit", 16, "bold"), 
-            text_color="#ffffff"
+        self._title_lbl = ctk.CTkLabel(
+            top, text=title, font=("Roboto", 15, "bold"),
+            text_color=C["text"], anchor="w"
         )
-        self.title_lbl.pack(pady=(0, 5))
-        self.title_lbl.bind("<Button-1>", self.on_click)
-        self.title_lbl.bind("<Enter>", self.on_enter)
-        self.title_lbl.bind("<Leave>", self.on_leave)
-        
-        # Descrição
-        self.desc_lbl = ctk.CTkLabel(
-            self, 
-            text=description, 
-            font=("Roboto", 12), 
-            text_color="#aaaaaa",
-            wraplength=180
+        self._title_lbl.pack(side="left", fill="x", expand=True)
+
+        # Description
+        self._desc_lbl = ctk.CTkLabel(
+            inner, text=description, font=("Roboto", 12),
+            text_color=C["text_sec"], anchor="w", justify="left",
+            wraplength=260
         )
-        self.desc_lbl.pack(pady=(0, 20), padx=10)
-        self.desc_lbl.bind("<Button-1>", self.on_click)
-        self.desc_lbl.bind("<Enter>", self.on_enter)
-        self.desc_lbl.bind("<Leave>", self.on_leave)
+        self._desc_lbl.pack(fill="x", pady=(12, 0), anchor="w")
 
-    def on_enter(self, event):
-        self.configure(fg_color=self.hover_color)
+        # Propagate events to all children
+        for w in [self._icon_lbl, self._title_lbl, self._desc_lbl, top]:
+            w.bind("<Button-1>", self._on_click)
+            w.bind("<Enter>", self._on_enter)
+            w.bind("<Leave>", self._on_leave)
 
-    def on_leave(self, event):
-        self.configure(fg_color=self.default_color)
+    def _on_enter(self, event):
+        self.configure(fg_color=C["card_hover"], border_color=self._accent)
 
-    def on_click(self, event):
+    def _on_leave(self, event):
+        self.configure(fg_color=C["card"], border_color=C["border"])
+
+    def _on_click(self, event):
         if self.command:
             self.command()

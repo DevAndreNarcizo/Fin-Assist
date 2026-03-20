@@ -1,42 +1,31 @@
 import customtkinter as ctk
 
 class ModernInfoCard(ctk.CTkFrame):
-    def __init__(self, master, title, value, icon="💰", color="#1f1f1f", text_color="#ffffff", **kwargs):
-        super().__init__(master, fg_color=color, corner_radius=20, border_width=1, border_color="#333333", **kwargs)
-        self.pack_propagate(False) # Mantém tamanho fixo
+    def __init__(self, master, title, value, icon="💰", color="#161b22", text_color="#e6edf3", accent_color=None, **kwargs):
+        super().__init__(master, fg_color=color, corner_radius=12, border_width=1, border_color="#30363d", **kwargs)
+        self.pack_propagate(False)
 
-        # Layout interno com Grid
-        self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(0, weight=1) # Espaço
-        self.grid_rowconfigure(1, weight=1) # Valor
-        self.grid_rowconfigure(2, weight=1) # Titulo
-        
-        # Ícone de fundo (grande e translúcido - simulado com cor escura)
-        self.icon_lbl = ctk.CTkLabel(
-            self,
-            text=icon,
-            font=("TkDefaultFont", 40),
-            text_color="#383838"
-        )
-        self.icon_lbl.place(relx=0.85, rely=0.2, anchor="center")
-        
-        # Valor Principal (Grande e Moderno)
-        self.value_lbl = ctk.CTkLabel(
-            self,
-            text=value,
-            font=("Outfit", 26, "bold"), # Fonte mais moderna se tiver, fallback para sistema
-            text_color=text_color
-        )
-        self.value_lbl.place(relx=0.1, rely=0.4, anchor="w")
-        
-        # Título (Menor, acima ou abaixo)
-        self.title_lbl = ctk.CTkLabel(
-            self,
-            text=title.upper(),
-            font=("Outfit", 12, "bold"),
-            text_color="#aaaaaa"
-        )
-        self.title_lbl.place(relx=0.1, rely=0.15, anchor="w")
+        # Barra de acento colorida no topo
+        _accent = accent_color or text_color
+        accent_bar = ctk.CTkFrame(self, fg_color=_accent, height=3, corner_radius=0)
+        accent_bar.pack(fill="x", side="top")
+
+        # Container interno
+        inner = ctk.CTkFrame(self, fg_color="transparent")
+        inner.pack(fill="both", expand=True, padx=20, pady=12)
+
+        # Linha do topo: título + ícone
+        top_row = ctk.CTkFrame(inner, fg_color="transparent")
+        top_row.pack(fill="x")
+        ctk.CTkLabel(top_row, text=title.upper(), font=("Roboto", 11, "bold"),
+                     text_color="#8b949e").pack(side="left")
+        ctk.CTkLabel(top_row, text=icon, font=("TkDefaultFont", 20),
+                     text_color="#484f58").pack(side="right")
+
+        # Valor principal
+        self.value_lbl = ctk.CTkLabel(inner, text=value, font=("Roboto", 28, "bold"),
+                                       text_color=text_color, anchor="w")
+        self.value_lbl.pack(anchor="w", pady=(10, 0))
 
     def configure_value(self, value):
         self.value_lbl.configure(text=value)

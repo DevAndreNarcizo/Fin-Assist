@@ -3,7 +3,6 @@ import re
 import json
 from pathlib import Path
 from datetime import datetime, timedelta
-import google.generativeai as genai
 from dotenv import load_dotenv
 from src.utils.logger import get_controller_logger
 from src.utils.security import rate_limiter, SecurityValidator
@@ -106,6 +105,7 @@ class ChatbotController:
             return
 
         try:
+            import google.generativeai as genai
             self.client = genai.Client(api_key=self.api_key)
             self._model_name = "gemini-2.0-flash"
             self.chat = None  # Será criado com system prompt na primeira mensagem
@@ -116,7 +116,13 @@ class ChatbotController:
             self.api_available = False
 
     def _get_system_prompt(self):
-        """Retorna o system prompt base do assistente financeiro (sem dados do usuário)."""
+        """Retorna o system prompt base do assistente financeiro (sem dados do usuário). Cacheado após primeira chamada."""
+        if hasattr(self, '_cached_system_prompt'):
+            return self._cached_system_prompt
+        self._cached_system_prompt = self._build_system_prompt()
+        return self._cached_system_prompt
+
+    def _build_system_prompt(self):
         return """Você é o FinBot, um assistente financeiro especializado e experiente com conhecimento profundo em economia, investimentos e gestão financeira pessoal. Sua missão é fornecer conselhos práticos, objetivos e acionáveis para melhorar a saúde financeira do usuário.
 
 CONHECIMENTO FINANCEIRO COMPLETO:

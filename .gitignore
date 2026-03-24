@@ -39,6 +39,9 @@ CLAUDE.md
 .aider*
 .project-summary.md
 
+#DOCS
+docs/
+
 # OS
 .DS_Store
 Thumbs.db

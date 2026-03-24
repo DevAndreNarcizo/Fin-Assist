@@ -20,10 +20,24 @@ env/
 
 # IDE
 .vscode/
+/settings.json
 .idea/
 *.swp
 *.swo
 *~
+
+# AI and Agents
+.agent/
+.claude/
+.gemini/
+.cursor/
+.antigravity/
+.github/
+CLAUDE.md
+.cursorrules
+.aie/
+.aider*
+.project-summary.md
 
 # OS
 .DS_Store

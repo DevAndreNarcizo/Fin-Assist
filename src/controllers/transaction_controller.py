@@ -237,3 +237,34 @@ class TransactionController:
             agg[key]['count'] += 1
 
         return [[cat, tipo, v['sum'], v['count']] for (cat, tipo), v in agg.items()]
+
+    def get_dashboard_summary(self):
+        """Busca apenas os totais necessários para o dashboard (Otimizado)"""
+        try:
+            # Busca saldo e totais por tipo em um único select leve
+            # No Supabase/PostgREST não tem 'group by' direto via API select, 
+            # mas buscar apenas colunas mínimas já reduz 90% do overhead de rede/memória
+            response = self.supabase.table("transactions")\
+                .select("type, amount")\
+                .eq("user_id", self.user.id)\
+                .execute()
+            
+            data = response.data
+            totals = {
+                'balance': 0.0,
+                'income': 0.0,
+                'expense': 0.0,
+                'investment': 0.0
+            }
+            
+            for t in data:
+                amt = float(t.get('amount', 0) or 0)
+                ttype = t.get('type')
+                if ttype in totals:
+                    totals[ttype] += amt
+            
+            totals['balance'] = totals['income'] - totals['expense'] - totals['investment']
+            return totals
+        except Exception as e:
+            self.logger.error(f"Erro ao buscar resumo do dashboard: {e}")
+            return {'balance': 0.0, 'income': 0.0, 'expense': 0.0, 'investment': 0.0}

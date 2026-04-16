@@ -116,12 +116,18 @@ class OAuthHandler:
 
 
         # 2. Iniciar servidor local
-        server = socketserver.TCPServer(("localhost", self.port), OAuthCallbackHandler)
-        OAuthCallbackHandler.server_response = None # Reset
-        
-        # 3. Abrir navegador
-        print(f"Abrindo navegador para: {auth_url}")
-        webbrowser.open(auth_url)
+        socketserver.TCPServer.allow_reuse_address = True
+        try:
+            server = socketserver.TCPServer(("localhost", self.port), OAuthCallbackHandler)
+            OAuthCallbackHandler.server_response = None # Reset
+            
+            # 3. Abrir navegador
+            print(f"Abrindo navegador para: {auth_url}")
+            webbrowser.open(auth_url)
+        except OSError as e:
+            if e.errno == 98:
+                print(f"Porta {self.port} em uso, tente novamente mais tarde.")
+            return None
         
         # 4. Aguardar resposta (bloqueante)
         # Timeout de segurança 2 min

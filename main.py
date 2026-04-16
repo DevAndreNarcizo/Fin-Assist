@@ -27,13 +27,17 @@ def main():
     
     # Ícone simplificado
     try:
-        from PIL import Image
+        from PIL import Image, ImageTk
         base_dir = os.path.dirname(os.path.abspath(__file__))
         assets_dir = os.path.join(base_dir, "src", "assets")
         ico_path = os.path.join(assets_dir, "favicon.ico")
+        png_path = os.path.join(assets_dir, "logo-icon.png")
         
-        if os.path.exists(ico_path):
+        if os.name == 'nt' and os.path.exists(ico_path):
             root.iconbitmap(ico_path)
+        elif os.name != 'nt' and os.path.exists(png_path):
+            img = ImageTk.PhotoImage(Image.open(png_path))
+            root.wm_iconphoto(False, img)
     except Exception as e:
         print(f"Aviso: Ícone não carregado - {e}")
     

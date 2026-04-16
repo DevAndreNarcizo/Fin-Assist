@@ -692,6 +692,126 @@ class MainView(ctk.CTkFrame):
             return False
 
     # ------------------------------------------------------------------
+<<<<<<< HEAD
+=======
+    # Background Prefetch & ML Training
+    # ------------------------------------------------------------------
+    def _prefetch_and_train_background(self):
+        """Prefetch de dados comuns (aquece cache) + treino ML em background."""
+        def _worker():
+            try:
+                # Aquece cache de transações, saldo e metas
+                # REMOVIDO: Concorrência com show_dashboard() causa deadlock/Network Error no httpx
+                # self.transaction_controller.get_transactions()
+                # self.transaction_controller.get_balance()
+                # self.goal_controller.get_goals()
+                pass
+            except Exception:
+                pass
+            try:
+                results = self.ml_controller.train_models()
+                self.logger_ml_results = results
+            except Exception:
+                pass
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _train_ml_background(self):
+        """Treina todos os modelos ML em background thread."""
+        def _train():
+            try:
+                results = self.ml_controller.train_models()
+                self.logger_ml_results = results
+            except Exception:
+                pass
+        threading.Thread(target=_train, daemon=True).start()
+
+    def train_ml_with_feedback(self):
+        """Treina ML e mostra resultado ao usuário."""
+        from src.utils.message_utils import MessageUtils
+        from src.utils.loading_utils import ConfirmationDialog
+        C = ConfirmationDialog.C
+
+        dialog, content = ConfirmationDialog.create_styled_toplevel(
+            self, "Treinando Modelos de IA", width=460, height=320
+        )
+
+        status_label = ctk.CTkLabel(
+            content, text="Treinando modelos com seus dados...",
+            font=("Roboto", 13), text_color=C["text_sec"]
+        )
+        status_label.pack(pady=(8, 16))
+
+        progress = ctk.CTkProgressBar(
+            content, width=360, height=6,
+            progress_color=C["accent"], corner_radius=3
+        )
+        progress.pack()
+        progress.set(0)
+
+        results_label = ctk.CTkLabel(
+            content, text="", font=("Roboto", 12),
+            text_color=C["text"], wraplength=380, justify="left"
+        )
+        results_label.pack(pady=(16, 8), fill="x")
+
+        btn_frame = ctk.CTkFrame(content, fg_color="transparent")
+        btn_frame.pack(fill="x", pady=(8, 0))
+
+        close_btn = ctk.CTkButton(
+            btn_frame, text="Fechar", font=("Roboto", 13, "bold"),
+            width=140, height=38, corner_radius=8,
+            fg_color=C["card_hover"], hover_color=C["border"],
+            text_color=C["text_sec"], command=dialog.destroy, state="disabled"
+        )
+        close_btn.pack()
+
+        def _train():
+            try:
+                results = self.ml_controller.train_models()
+                self.after(0, lambda: _show_results(results))
+            except Exception as e:
+                self.after(0, lambda: _show_results({"error": str(e)}))
+
+        def _show_results(results):
+            progress.set(1.0)
+            status_label.configure(text="Treinamento concluído!")
+
+            lines = []
+            model_names = {
+                "spending": "Previsão de Gastos",
+                "category": "Classificação de Categoria",
+                "anomaly": "Detecção de Anomalias"
+            }
+            for key, name in model_names.items():
+                if key in results:
+                    r = results[key]
+                    if "error" in r:
+                        lines.append(f"⚠ {name}: {r['error']}")
+                    else:
+                        acc = r.get('accuracy', r.get('confidence', r.get('score', 0)))
+                        samples = r.get('train_samples', r.get('samples', 0))
+                        if acc:
+                            lines.append(f"✓ {name}: {acc*100:.1f}% confiança ({samples} amostras)")
+                        else:
+                            lines.append(f"✓ {name}: treinado ({samples} amostras)")
+
+            if "error" in results and not any(k in results for k in model_names):
+                lines.append(f"✗ Erro: {results['error']}")
+
+            results_label.configure(text="\n".join(lines) if lines else "Nenhum modelo treinado.")
+            close_btn.configure(state="normal")
+
+        # Animate progress
+        def _animate(val=0):
+            if val < 0.9 and dialog.winfo_exists():
+                progress.set(val)
+                dialog.after(200, lambda: _animate(val + 0.05))
+        _animate()
+
+        threading.Thread(target=_train, daemon=True).start()
+
+    # ------------------------------------------------------------------
+>>>>>>> 9cff582 (fix: improve cross-platform icon support, add OAuth port error handling, and resolve dashboard background task deadlocks)
     # Utilitário: executa função pesada em thread e atualiza UI via after
     # ------------------------------------------------------------------
     def _run_db_async(self, fetch_fn, callback_fn, loading_widget=None):
@@ -700,6 +820,9 @@ class MainView(ctk.CTkFrame):
             try:
                 result = fetch_fn()
             except Exception as exc:
+                print(f"[{fetch_fn.__name__ if hasattr(fetch_fn, '__name__') else 'Worker'}] ERRO FATAL EM BACKGROUND: {exc}")
+                import traceback
+                traceback.print_exc()
                 result = None
             finally:
                 if loading_widget and loading_widget.winfo_exists():
@@ -725,10 +848,20 @@ class MainView(ctk.CTkFrame):
         if metas is None:
             metas = self.goal_controller.get_goals()
 
+<<<<<<< HEAD
         saldo = summary['balance']
         receitas = summary['income']
         despesas = summary['expense']
         investimentos = summary['investment']
+=======
+        receitas = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'income')
+        despesas = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'expense')
+        investimentos = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'investment')
+
+        ml_prediction = ml_prediction or {}
+        prev_gastos = ml_prediction.get('predicted_total', 0)
+        prev_conf = ml_prediction.get('confidence', 0)
+>>>>>>> 9cff582 (fix: improve cross-platform icon support, add OAuth port error handling, and resolve dashboard background task deadlocks)
 
         # ═══════════════════════════════════════════════
         # LINHA 1 — Cards financeiros

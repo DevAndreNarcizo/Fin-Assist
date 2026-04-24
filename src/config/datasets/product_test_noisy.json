@@ -1,0 +1,146 @@
+[
+  {
+    "text": "deixar na selic pra reserva faz sentido ou tô viajando?",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "tesouro selic serve praquele dinheiro que não posso arriscar?",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "ipca+ é pra segurar inflação no longo prazo mesmo?",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "esse tesouro ipca balança muito ou dá pra ir tranquilo?",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "prefixado é furada se eu precisar sair antes?",
+    "label": "tesouro-prefixado"
+  },
+  {
+    "text": "título prefixado compensa quando a taxa parece boa?",
+    "label": "tesouro-prefixado"
+  },
+  {
+    "text": "cdb com liquidez diária é tipo uma reserva turbinada?",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "quero um cdb pra deixar parado mas podendo sacar",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb travado por prazo costuma valer a pena?",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "esse cdb que prende até o vencimento compensa?",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "lci é aquela que não paga ir, né?",
+    "label": "lci"
+  },
+  {
+    "text": "entre lci e cdb, qual faz mais sentido pra mim?",
+    "label": "lci"
+  },
+  {
+    "text": "lca funciona parecido com lci só que pro agro?",
+    "label": "lca"
+  },
+  {
+    "text": "lca presta pra quem quer isenção e prazo médio?",
+    "label": "lca"
+  },
+  {
+    "text": "fii de papel é mais ligado a juros do que aluguel?",
+    "label": "fii-papel"
+  },
+  {
+    "text": "quero entender aquele fii que ganha com recebível",
+    "label": "fii-papel"
+  },
+  {
+    "text": "fii de tijolo é o que tem imóvel de verdade por trás?",
+    "label": "fii-tijolo"
+  },
+  {
+    "text": "esse fundo de laje e galpão seria fii de tijolo?",
+    "label": "fii-tijolo"
+  },
+  {
+    "text": "etf grandão de mercado serve pra longo prazo sem complicação?",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "quero algo diversificado em bolsa sem escolher ação por ação, seria etf?",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "ação de dividendo é boa pra quem quer renda recorrente?",
+    "label": "acao-dividendos"
+  },
+  {
+    "text": "empresa que paga dividendo direto faz sentido pra montar renda?",
+    "label": "acao-dividendos"
+  },
+  {
+    "text": "ação de crescimento é mais pra aguentar tranco e pensar lá na frente?",
+    "label": "acao-crescimento"
+  },
+  {
+    "text": "essas growth stocks são só pra quem topa volatilidade?",
+    "label": "acao-crescimento"
+  },
+  {
+    "text": "poupança ainda quebra um galho ou ficou pra trás?",
+    "label": "poupanca"
+  },
+  {
+    "text": "deixar tudo na poupança hoje em dia é muito ruim?",
+    "label": "poupanca"
+  },
+  {
+    "text": "pgbl ajuda mesmo no imposto ou é pegadinha?",
+    "label": "previdencia-pgbl"
+  },
+  {
+    "text": "quero entender quando pgbl vale mais a pena",
+    "label": "previdencia-pgbl"
+  },
+  {
+    "text": "vgbl é o que costuma fazer mais sentido pra quem não usa dedução?",
+    "label": "previdencia-vgbl"
+  },
+  {
+    "text": "esse tal de vgbl entra bem pra aposentadoria?",
+    "label": "previdencia-vgbl"
+  },
+  {
+    "text": "debênture é basicamente emprestar dinheiro pra empresa?",
+    "label": "debentures"
+  },
+  {
+    "text": "crédito privado tipo debênture vale o risco?",
+    "label": "debentures"
+  },
+  {
+    "text": "cripto é pra separar só uma fatia pequena e aguentar pancada?",
+    "label": "criptoativos"
+  },
+  {
+    "text": "bitcoin pra iniciante é coragem demais ou dá pra estudar com calma?",
+    "label": "criptoativos"
+  },
+  {
+    "text": "fundo di serve pra deixar caixa sem inventar moda?",
+    "label": "fundo-di"
+  },
+  {
+    "text": "esse fundo di é mais prático ou só come taxa?",
+    "label": "fundo-di"
+  }
+]

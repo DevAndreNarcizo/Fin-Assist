@@ -1,0 +1,578 @@
+[
+  {
+    "text": "sou estudante e vivo de bolsa",
+    "label": "estudante"
+  },
+  {
+    "text": "vivo de bolsa porque sou estudante",
+    "label": "estudante"
+  },
+  {
+    "text": "sou estudante e recebo mesada",
+    "label": "estudante"
+  },
+  {
+    "text": "recebo mesada porque sou estudante",
+    "label": "estudante"
+  },
+  {
+    "text": "sou estudante e faço estágio",
+    "label": "estudante"
+  },
+  {
+    "text": "faço estágio porque sou estudante",
+    "label": "estudante"
+  },
+  {
+    "text": "sou estudante e tenho aula o dia inteiro",
+    "label": "estudante"
+  },
+  {
+    "text": "tenho aula o dia inteiro porque sou estudante",
+    "label": "estudante"
+  },
+  {
+    "text": "sou estudante e moro em república",
+    "label": "estudante"
+  },
+  {
+    "text": "moro em república porque sou estudante",
+    "label": "estudante"
+  },
+  {
+    "text": "sou estudante e pago faculdade",
+    "label": "estudante"
+  },
+  {
+    "text": "pago faculdade porque sou estudante",
+    "label": "estudante"
+  },
+  {
+    "text": "sou clt e recebo salário fixo",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "recebo salário fixo porque sou clt",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou clt e ganho vale refeição",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "ganho vale refeição porque sou clt",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou clt e acabei de ser contratado",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "acabei de ser contratado porque sou clt",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou clt e estou no início da carreira",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "estou no início da carreira porque sou clt",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou clt e tenho holerite",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "tenho holerite porque sou clt",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou clt e entrei no mercado formal",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "entrei no mercado formal porque sou clt",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou autônomo e minha renda varia todo mês",
+    "label": "autonomo"
+  },
+  {
+    "text": "minha renda varia todo mês porque sou autônomo",
+    "label": "autonomo"
+  },
+  {
+    "text": "sou autônomo e não tenho salário fixo",
+    "label": "autonomo"
+  },
+  {
+    "text": "não tenho salário fixo porque sou autônomo",
+    "label": "autonomo"
+  },
+  {
+    "text": "sou autônomo e preciso controlar meu caixa",
+    "label": "autonomo"
+  },
+  {
+    "text": "preciso controlar meu caixa porque sou autônomo",
+    "label": "autonomo"
+  },
+  {
+    "text": "sou autônomo e recebo por serviço",
+    "label": "autonomo"
+  },
+  {
+    "text": "recebo por serviço porque sou autônomo",
+    "label": "autonomo"
+  },
+  {
+    "text": "sou autônomo e tenho meses bons e ruins",
+    "label": "autonomo"
+  },
+  {
+    "text": "tenho meses bons e ruins porque sou autônomo",
+    "label": "autonomo"
+  },
+  {
+    "text": "sou autônomo e meu faturamento oscila",
+    "label": "autonomo"
+  },
+  {
+    "text": "meu faturamento oscila porque sou autônomo",
+    "label": "autonomo"
+  },
+  {
+    "text": "sou freelancer e recebo por cliente",
+    "label": "freelancer"
+  },
+  {
+    "text": "recebo por cliente porque sou freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "sou freelancer e fecho projetos avulsos",
+    "label": "freelancer"
+  },
+  {
+    "text": "fecho projetos avulsos porque sou freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "sou freelancer e tenho renda por demanda",
+    "label": "freelancer"
+  },
+  {
+    "text": "tenho renda por demanda porque sou freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "sou freelancer e dependo de contratos curtos",
+    "label": "freelancer"
+  },
+  {
+    "text": "dependo de contratos curtos porque sou freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "sou freelancer e cada mês entra um valor diferente",
+    "label": "freelancer"
+  },
+  {
+    "text": "cada mês entra um valor diferente porque sou freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "sou freelancer e atendo vários clientes",
+    "label": "freelancer"
+  },
+  {
+    "text": "atendo vários clientes porque sou freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "somos um casal sem filhos e dividimos contas da casa",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "dividimos contas da casa porque somos um casal sem filhos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos um casal sem filhos e queremos organizar as finanças do casal",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "queremos organizar as finanças do casal porque somos um casal sem filhos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos um casal sem filhos e planejamos metas juntos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "planejamos metas juntos porque somos um casal sem filhos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos um casal sem filhos e pagamos aluguel juntos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "pagamos aluguel juntos porque somos um casal sem filhos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos um casal sem filhos e estamos juntando para viajar",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "estamos juntando para viajar porque somos um casal sem filhos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos um casal sem filhos e queremos comprar algo em conjunto",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "queremos comprar algo em conjunto porque somos um casal sem filhos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos um casal com filhos e temos gastos com escola",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "temos gastos com escola porque somos um casal com filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "somos um casal com filhos e pagamos despesas das crianças",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "pagamos despesas das crianças porque somos um casal com filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "somos um casal com filhos e o orçamento da família está apertado",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "o orçamento da família está apertado porque somos um casal com filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "somos um casal com filhos e precisamos planejar educação dos filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "precisamos planejar educação dos filhos porque somos um casal com filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "somos um casal com filhos e temos custos com saúde infantil",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "temos custos com saúde infantil porque somos um casal com filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "somos um casal com filhos e a casa ficou mais cara com os filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "a casa ficou mais cara com os filhos porque somos um casal com filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "sou servidor público e tenho estabilidade",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "tenho estabilidade porque sou servidor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou servidor público e recebo do governo",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "recebo do governo porque sou servidor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou servidor público e meu salário é estável",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "meu salário é estável porque sou servidor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou servidor público e trabalho em órgão público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "trabalho em órgão público porque sou servidor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou servidor público e quero investir com estabilidade",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "quero investir com estabilidade porque sou servidor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou servidor público e tenho renda previsível do setor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "tenho renda previsível do setor público porque sou servidor público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou empreendedor iniciante e preciso cuidar do capital de giro",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "preciso cuidar do capital de giro porque sou empreendedor iniciante",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "sou empreendedor iniciante e meu caixa da empresa é apertado",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "meu caixa da empresa é apertado porque sou empreendedor iniciante",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "sou empreendedor iniciante e a receita do negócio ainda oscila",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "a receita do negócio ainda oscila porque sou empreendedor iniciante",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "sou empreendedor iniciante e estou separando conta pessoal da empresa",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "estou separando conta pessoal da empresa porque sou empreendedor iniciante",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "sou empreendedor iniciante e a empresa ainda é pequena",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "a empresa ainda é pequena porque sou empreendedor iniciante",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "sou empreendedor iniciante e o negócio acabou de abrir",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "o negócio acabou de abrir porque sou empreendedor iniciante",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "estou perto de me aposentar e quero preservar patrimônio",
+    "label": "aposentando"
+  },
+  {
+    "text": "quero preservar patrimônio porque estou perto de me aposentar",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou perto de me aposentar e preciso planejar a transição",
+    "label": "aposentando"
+  },
+  {
+    "text": "preciso planejar a transição porque estou perto de me aposentar",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou perto de me aposentar e vou parar de trabalhar em breve",
+    "label": "aposentando"
+  },
+  {
+    "text": "vou parar de trabalhar em breve porque estou perto de me aposentar",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou perto de me aposentar e quero organizar renda futura",
+    "label": "aposentando"
+  },
+  {
+    "text": "quero organizar renda futura porque estou perto de me aposentar",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou perto de me aposentar e estou pensando na aposentadoria agora",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou pensando na aposentadoria agora porque estou perto de me aposentar",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou perto de me aposentar e quero reduzir risco da carteira",
+    "label": "aposentando"
+  },
+  {
+    "text": "quero reduzir risco da carteira porque estou perto de me aposentar",
+    "label": "aposentando"
+  },
+  {
+    "text": "tenho renda alta e quero eficiência fiscal",
+    "label": "renda-alta"
+  },
+  {
+    "text": "quero eficiência fiscal porque tenho renda alta",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho renda alta e quero organizar patrimônio maior",
+    "label": "renda-alta"
+  },
+  {
+    "text": "quero organizar patrimônio maior porque tenho renda alta",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho renda alta e busco alocação melhor",
+    "label": "renda-alta"
+  },
+  {
+    "text": "busco alocação melhor porque tenho renda alta",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho renda alta e quero investir valores altos",
+    "label": "renda-alta"
+  },
+  {
+    "text": "quero investir valores altos porque tenho renda alta",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho renda alta e tenho folga para aportar",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho folga para aportar porque tenho renda alta",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho renda alta e quero otimizar imposto",
+    "label": "renda-alta"
+  },
+  {
+    "text": "quero otimizar imposto porque tenho renda alta",
+    "label": "renda-alta"
+  },
+  {
+    "text": "tenho renda baixa e preciso priorizar contas essenciais",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "preciso priorizar contas essenciais porque tenho renda baixa",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "tenho renda baixa e cada gasto pesa no meu orçamento",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "cada gasto pesa no meu orçamento porque tenho renda baixa",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "tenho renda baixa e quero parar de faltar dinheiro",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "quero parar de faltar dinheiro porque tenho renda baixa",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "tenho renda baixa e preciso controlar despesas básicas",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "preciso controlar despesas básicas porque tenho renda baixa",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "tenho renda baixa e quero organizar o pouco que entra",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "quero organizar o pouco que entra porque tenho renda baixa",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "tenho renda baixa e não sobra quase nada no mês",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "não sobra quase nada no mês porque tenho renda baixa",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "sou concurseiro e tenho orçamento apertado enquanto estudo",
+    "label": "concurseiro"
+  },
+  {
+    "text": "tenho orçamento apertado enquanto estudo porque sou concurseiro",
+    "label": "concurseiro"
+  },
+  {
+    "text": "sou concurseiro e faço bicos para complementar renda",
+    "label": "concurseiro"
+  },
+  {
+    "text": "faço bicos para complementar renda porque sou concurseiro",
+    "label": "concurseiro"
+  },
+  {
+    "text": "sou concurseiro e quero montar reserva durante os estudos",
+    "label": "concurseiro"
+  },
+  {
+    "text": "quero montar reserva durante os estudos porque sou concurseiro",
+    "label": "concurseiro"
+  },
+  {
+    "text": "sou concurseiro e ainda não tenho renda estável",
+    "label": "concurseiro"
+  },
+  {
+    "text": "ainda não tenho renda estável porque sou concurseiro",
+    "label": "concurseiro"
+  },
+  {
+    "text": "sou concurseiro e quero me organizar até passar",
+    "label": "concurseiro"
+  },
+  {
+    "text": "quero me organizar até passar porque sou concurseiro",
+    "label": "concurseiro"
+  },
+  {
+    "text": "sou concurseiro e preciso controlar dinheiro enquanto estudo",
+    "label": "concurseiro"
+  },
+  {
+    "text": "preciso controlar dinheiro enquanto estudo porque sou concurseiro",
+    "label": "concurseiro"
+  }
+]

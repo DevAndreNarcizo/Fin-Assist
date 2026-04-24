@@ -1,0 +1,122 @@
+[
+  {
+    "text": "me lasquei, meu nome foi parar no serasa",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "tô com o cpf queimado e preciso resolver isso logo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "meu salário muda demais por causa da comissão, nunca sei o valor certo",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "um mês vem alto, no outro despenca porque dependo de comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "fui mandado embora e agora preciso segurar as pontas",
+    "label": "desemprego"
+  },
+  {
+    "text": "tô sem trabalho no momento e preciso reorganizar tudo",
+    "label": "desemprego"
+  },
+  {
+    "text": "caiu meu primeiro salário e não quero sair gastando à toa",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "recebi meu primeiro pagamento da vida adulta, e agora?",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "vou mudar de cidade e tô tentando prever a pancada no orçamento",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "tem uma mudança vindo aí e quero me preparar pros custos",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "o casamento tá chegando e os gastos começaram a apertar",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "tô organizando a festa de casamento e preciso controlar a grana",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vem bebê por aí e eu quero arrumar a casa financeira antes",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "a chegada do neném tá perto e sei que os gastos vão subir",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "quero trocar de carro, mas não sei se meu bolso aguenta",
+    "label": "compra-carro"
+  },
+  {
+    "text": "tô pensando em financiar um carro e preciso fazer conta direito",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero dar entrada num apê, só não sei como me planejar",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "a casa própria entrou no radar e preciso entender se dá pra assumir isso",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "todo mês eu termino no negativo, preciso voltar pro azul urgente",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "meu saldo tá sempre afundando antes do mês acabar",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "entrou um bônus inesperado aqui e não quero desperdiçar",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "pintou uma grana fora do normal e quero usar isso direito",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi uma herança e tô com medo de fazer besteira com esse dinheiro",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "caiu um valor grande de herança e eu preciso organizar com calma",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "esse pix tá com cara de golpe, tô desconfiado real",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "fiz um pix e agora acho que entrei numa furada",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "minhas despesas viraram uma bagunça e eu nem sei onde foi parar a grana",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "tô gastando sem perceber e quando vejo o dinheiro sumiu",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "quero viajar e preciso montar uma meta que caiba na vida real",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "tenho uma viagem na cabeça e quero saber quanto guardar por mês",
+    "label": "meta-viagem"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "query": "tô perdido, como monto um orçamento sem virar escravo de planilha?",
+    "must_contain_any": [
+      "orçamento",
+      "gastos",
+      "categoria",
+      "saldo"
+    ]
+  },
+  {
+    "query": "tenho cinco mil parado e sou bem iniciante, pra onde isso vai?",
+    "must_contain_any": [
+      "invest",
+      "tesouro",
+      "cdb",
+      "prazo"
+    ]
+  },
+  {
+    "query": "o cartão me engoliu, como eu começo a sair disso?",
+    "must_contain_any": [
+      "dívida",
+      "juros",
+      "negoci",
+      "caixa"
+    ]
+  },
+  {
+    "query": "quero ter uma reserva de emergência sem inventar moda, qual o caminho?",
+    "must_contain_any": [
+      "reserva",
+      "liquidez",
+      "emerg",
+      "tesouro"
+    ]
+  },
+  {
+    "query": "sou universitário, ganho pouco e preciso me organizar melhor",
+    "must_contain_any": [
+      "estudante",
+      "perfil",
+      "orçamento",
+      "prioridade"
+    ]
+  }
+]

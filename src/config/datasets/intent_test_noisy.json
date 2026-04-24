@@ -1,0 +1,90 @@
+[
+  {
+    "text": "e aí, vc consegue me dar uma luz aqui?",
+    "label": "greeting"
+  },
+  {
+    "text": "opa finbot, tá on?",
+    "label": "greeting"
+  },
+  {
+    "text": "que que você faz mesmo?",
+    "label": "help_menu"
+  },
+  {
+    "text": "me fala rapidinho no que você ajuda",
+    "label": "help_menu"
+  },
+  {
+    "text": "anota aí: gastei 37 conto num lanche",
+    "label": "expense_log"
+  },
+  {
+    "text": "ontem saiu 92 no uber e café",
+    "label": "expense_log"
+  },
+  {
+    "text": "caiu 1.800 do freela hoje",
+    "label": "income_log"
+  },
+  {
+    "text": "entrou uma graninha de cliente aqui",
+    "label": "income_log"
+  },
+  {
+    "text": "meti 300 no tesouro selic",
+    "label": "investment_log"
+  },
+  {
+    "text": "fiz um aporte pequeno num cdb agora há pouco",
+    "label": "investment_log"
+  },
+  {
+    "text": "me dá um raio x dos meus gastos porque tô perdido",
+    "label": "budget_query"
+  },
+  {
+    "text": "quero entender se minhas despesas estão saindo da linha",
+    "label": "budget_query"
+  },
+  {
+    "text": "tô enrolado com fatura e dívida, por onde começo?",
+    "label": "debt_help"
+  },
+  {
+    "text": "me salva porque o cartão virou uma bola de neve",
+    "label": "debt_help"
+  },
+  {
+    "text": "como paro de torrar dinheiro sem perceber?",
+    "label": "savings_help"
+  },
+  {
+    "text": "quero apertar o orçamento porque tá vazando grana",
+    "label": "savings_help"
+  },
+  {
+    "text": "tenho cinco mil parado, faço o quê?",
+    "label": "investment_help"
+  },
+  {
+    "text": "pra iniciante total, onde botar uma graninha?",
+    "label": "investment_help"
+  },
+  {
+    "text": "quero juntar grana pra trocar de carro ano que vem",
+    "label": "goal_help"
+  },
+  {
+    "text": "quanto eu teria que guardar por mês pra viajar?",
+    "label": "goal_help"
+  },
+  {
+    "text": "consigo puxar um relatório bonitinho disso tudo?",
+    "label": "report_query"
+  },
+  {
+    "text": "tem como exportar meus dados pra eu mostrar no tcc?",
+    "label": "report_query"
+  }
+]

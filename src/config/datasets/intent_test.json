@@ -1,0 +1,90 @@
+[
+  {
+    "text": "olá, como você funciona?",
+    "label": "greeting"
+  },
+  {
+    "text": "oi assistente",
+    "label": "greeting"
+  },
+  {
+    "text": "me explique suas funções",
+    "label": "help_menu"
+  },
+  {
+    "text": "quero ver as opções",
+    "label": "help_menu"
+  },
+  {
+    "text": "gastei 15 no café",
+    "label": "expense_log"
+  },
+  {
+    "text": "despesa de 90 com internet",
+    "label": "expense_log"
+  },
+  {
+    "text": "entrou 700 do cliente",
+    "label": "income_log"
+  },
+  {
+    "text": "receita de 2000 este mês",
+    "label": "income_log"
+  },
+  {
+    "text": "fiz aporte de 250 em renda fixa",
+    "label": "investment_log"
+  },
+  {
+    "text": "investimento de 100 em cripto",
+    "label": "investment_log"
+  },
+  {
+    "text": "quero ver minhas despesas",
+    "label": "budget_query"
+  },
+  {
+    "text": "me diga minha situação financeira",
+    "label": "budget_query"
+  },
+  {
+    "text": "como negociar dívida?",
+    "label": "debt_help"
+  },
+  {
+    "text": "tenho parcelas demais",
+    "label": "debt_help"
+  },
+  {
+    "text": "como criar folga no orçamento?",
+    "label": "savings_help"
+  },
+  {
+    "text": "gasto muito com besteira",
+    "label": "savings_help"
+  },
+  {
+    "text": "qual melhor investimento para iniciante?",
+    "label": "investment_help"
+  },
+  {
+    "text": "fii ou cdb?",
+    "label": "investment_help"
+  },
+  {
+    "text": "quero organizar meta de curto prazo",
+    "label": "goal_help"
+  },
+  {
+    "text": "como planejar uma compra grande?",
+    "label": "goal_help"
+  },
+  {
+    "text": "tem como exportar csv?",
+    "label": "report_query"
+  },
+  {
+    "text": "me ajuda com relatório anual",
+    "label": "report_query"
+  }
+]

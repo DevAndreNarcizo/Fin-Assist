@@ -1,0 +1,266 @@
+[
+  {
+    "text": "oi",
+    "label": "greeting"
+  },
+  {
+    "text": "olá finbot",
+    "label": "greeting"
+  },
+  {
+    "text": "bom dia",
+    "label": "greeting"
+  },
+  {
+    "text": "boa tarde, preciso de ajuda",
+    "label": "greeting"
+  },
+  {
+    "text": "boa noite",
+    "label": "greeting"
+  },
+  {
+    "text": "e aí, tudo bem?",
+    "label": "greeting"
+  },
+  {
+    "text": "o que você faz?",
+    "label": "help_menu"
+  },
+  {
+    "text": "como você pode me ajudar?",
+    "label": "help_menu"
+  },
+  {
+    "text": "quais comandos você entende?",
+    "label": "help_menu"
+  },
+  {
+    "text": "me mostra o menu",
+    "label": "help_menu"
+  },
+  {
+    "text": "em que você pode ajudar?",
+    "label": "help_menu"
+  },
+  {
+    "text": "que tipo de pergunta posso fazer?",
+    "label": "help_menu"
+  },
+  {
+    "text": "gastei 50 no mercado",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 80 de gasolina",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 20 no uber hoje",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 35 no almoço",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 120 na farmácia",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 200 de aluguel",
+    "label": "expense_log"
+  },
+  {
+    "text": "recebi 2500 de salário",
+    "label": "income_log"
+  },
+  {
+    "text": "ganhei 300 de freelance",
+    "label": "income_log"
+  },
+  {
+    "text": "entrou 1200 de pagamento",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 80 de cashback",
+    "label": "income_log"
+  },
+  {
+    "text": "ganhei 500 de bônus",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 100 de reembolso",
+    "label": "income_log"
+  },
+  {
+    "text": "investi 500 no cdb",
+    "label": "investment_log"
+  },
+  {
+    "text": "apliquei 200 em tesouro selic",
+    "label": "investment_log"
+  },
+  {
+    "text": "investi 1000 em fii",
+    "label": "investment_log"
+  },
+  {
+    "text": "coloquei 300 em ações",
+    "label": "investment_log"
+  },
+  {
+    "text": "apliquei 150 em lci",
+    "label": "investment_log"
+  },
+  {
+    "text": "investi 900 em etf",
+    "label": "investment_log"
+  },
+  {
+    "text": "como estão meus gastos?",
+    "label": "budget_query"
+  },
+  {
+    "text": "analise meu orçamento",
+    "label": "budget_query"
+  },
+  {
+    "text": "qual categoria estou gastando mais?",
+    "label": "budget_query"
+  },
+  {
+    "text": "me mostra meu resumo financeiro",
+    "label": "budget_query"
+  },
+  {
+    "text": "como está meu saldo?",
+    "label": "budget_query"
+  },
+  {
+    "text": "estou extrapolando o orçamento?",
+    "label": "budget_query"
+  },
+  {
+    "text": "como sair das dívidas?",
+    "label": "debt_help"
+  },
+  {
+    "text": "me ajuda com cartão atrasado",
+    "label": "debt_help"
+  },
+  {
+    "text": "estou no cheque especial",
+    "label": "debt_help"
+  },
+  {
+    "text": "quero quitar minhas dívidas",
+    "label": "debt_help"
+  },
+  {
+    "text": "meu nome está sujo",
+    "label": "debt_help"
+  },
+  {
+    "text": "a fatura está apertada",
+    "label": "debt_help"
+  },
+  {
+    "text": "como economizar dinheiro?",
+    "label": "savings_help"
+  },
+  {
+    "text": "quero cortar gastos",
+    "label": "savings_help"
+  },
+  {
+    "text": "como guardar mais por mês?",
+    "label": "savings_help"
+  },
+  {
+    "text": "me ajuda a poupar",
+    "label": "savings_help"
+  },
+  {
+    "text": "como reduzir despesas?",
+    "label": "savings_help"
+  },
+  {
+    "text": "quero montar reserva de emergência",
+    "label": "savings_help"
+  },
+  {
+    "text": "onde investir 5000?",
+    "label": "investment_help"
+  },
+  {
+    "text": "vale a pena tesouro selic?",
+    "label": "investment_help"
+  },
+  {
+    "text": "quero começar a investir",
+    "label": "investment_help"
+  },
+  {
+    "text": "o que é cdb?",
+    "label": "investment_help"
+  },
+  {
+    "text": "etf é bom para longo prazo?",
+    "label": "investment_help"
+  },
+  {
+    "text": "como investir com pouco dinheiro?",
+    "label": "investment_help"
+  },
+  {
+    "text": "quero juntar dinheiro para viajar",
+    "label": "goal_help"
+  },
+  {
+    "text": "como bater minha meta?",
+    "label": "goal_help"
+  },
+  {
+    "text": "quanto guardar para comprar um carro?",
+    "label": "goal_help"
+  },
+  {
+    "text": "me ajuda a planejar uma entrada de imóvel",
+    "label": "goal_help"
+  },
+  {
+    "text": "como alcançar minha meta financeira?",
+    "label": "goal_help"
+  },
+  {
+    "text": "quanto preciso aportar por mês?",
+    "label": "goal_help"
+  },
+  {
+    "text": "gere um relatório financeiro",
+    "label": "report_query"
+  },
+  {
+    "text": "quero exportar meus dados",
+    "label": "report_query"
+  },
+  {
+    "text": "me mostra relatório do mês",
+    "label": "report_query"
+  },
+  {
+    "text": "preciso de um resumo para pdf",
+    "label": "report_query"
+  },
+  {
+    "text": "como baixar minhas transações?",
+    "label": "report_query"
+  },
+  {
+    "text": "quero relatório das metas",
+    "label": "report_query"
+  }
+]

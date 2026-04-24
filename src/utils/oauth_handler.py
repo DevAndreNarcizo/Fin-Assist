@@ -4,6 +4,8 @@ import webbrowser
 import urllib.parse
 import threading
 import json
+import os
+import subprocess
 from typing import Optional, Dict
 
 class OAuthCallbackHandler(http.server.BaseHTTPRequestHandler):
@@ -84,10 +86,33 @@ class OAuthHandler:
     
     def __init__(self, supabase_client):
         self.supabase = supabase_client
-        self.port = 3000
+        self.port = self._resolve_port()
         self.redirect_uri = f"http://localhost:{self.port}" # Supabase geralmente espera sem /callback se configurado assim, ou com. Vamos usar root e tratar no handler.
         # Ajuste: O Supabase dashboard pede URL exata. Usaremos http://localhost:3000/callback para padronizar
         self.callback_uri = f"http://localhost:{self.port}"
+
+    def _resolve_port(self) -> int:
+        raw_port = os.getenv("OAUTH_CALLBACK_PORT", "3000").strip()
+        try:
+            return int(raw_port)
+        except ValueError:
+            print(f"OAUTH_CALLBACK_PORT inválida: {raw_port!r}. Usando 3000.")
+            return 3000
+
+    def _describe_port_owner(self) -> str:
+        try:
+            result = subprocess.run(
+                ["lsof", "-nP", f"-i:{self.port}"],
+                capture_output=True,
+                text=True,
+                check=False
+            )
+            lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+            if len(lines) >= 2:
+                return lines[1]
+        except Exception:
+            pass
+        return ""
     
     def login_with_google(self) -> Optional[Dict]:
         """Inicia fluxo de login Google"""
@@ -126,7 +151,10 @@ class OAuthHandler:
             webbrowser.open(auth_url)
         except OSError as e:
             if e.errno == 98:
-                print(f"Porta {self.port} em uso, tente novamente mais tarde.")
+                owner = self._describe_port_owner()
+                print(f"Porta {self.port} em uso. Defina OAUTH_CALLBACK_PORT para uma porta livre e cadastre a mesma URL no Supabase Auth.")
+                if owner:
+                    print(f"Processo usando a porta: {owner}")
             return None
         
         # 4. Aguardar resposta (bloqueante)
@@ -147,4 +175,3 @@ class OAuthHandler:
 
         
         return OAuthCallbackHandler.server_response
-

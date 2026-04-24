@@ -60,7 +60,9 @@ cd fin-assist-pro
 
 ### 2. Crie um Ambiente Virtual
 ```bash
-python -m venv venv
+# Debian/Ubuntu: se falhar com "ensurepip is not available", instale antes:
+# sudo apt install python3.12-venv
+python3 -m venv venv
 # Windows:
 .\venv\Scripts\activate
 # Linux/Mac:

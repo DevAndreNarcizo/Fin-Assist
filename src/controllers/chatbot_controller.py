@@ -988,12 +988,17 @@ CONVERSA:
         search_context = ""
         try:
             with warnings.catch_warnings():
-                warnings.simplefilter("ignore", RuntimeWarning)
                 from duckduckgo_search import DDGS
-            with DDGS() as ddgs:
-                results = list(ddgs.text(f"{message} finanças brasil", max_results=3))
-                if results:
-                    search_context = "\n".join([f"- {r['title']}: {r['body']}" for r in results])
+
+            original_warn = warnings.warn
+            try:
+                warnings.warn = lambda *args, **kwargs: None
+                with DDGS() as ddgs:
+                    results = list(ddgs.text(f"{message} finanças brasil", max_results=3))
+                    if results:
+                        search_context = "\n".join([f"- {r['title']}: {r['body']}" for r in results])
+            finally:
+                warnings.warn = original_warn
         except Exception as e:
             self.logger.warning(f"DuckDuckGo fallback falhou: {e}")
 

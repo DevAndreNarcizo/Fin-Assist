@@ -268,7 +268,7 @@
     "label": "criptoativos"
   },
   {
-    "text": "como funciona criptomoeda?",
+    "text": "como funciona criptomoedas?",
     "label": "criptoativos"
   },
   {
@@ -286,5 +286,341 @@
   {
     "text": "quero entender fundo di",
     "label": "fundo-di"
+  },
+  {
+    "text": "tesouro selic é seguro?",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "investir em tesouro selic é bom pra reserva?",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "tesouro selic quanto rende?",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "compra tesouro selic",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "tesouro selic éinko?",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "tesouro direto selic",
+    "label": "tesouro-selic"
+  },
+  {
+    "text": "tesouro ipca mais",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "ipca ou selic?",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "tesouro ipca rende mais?",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "previdência ipca",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "titulo ipca",
+    "label": "tesouro-ipca"
+  },
+  {
+    "text": "tesouro prefixado rendimento",
+    "label": "tesouro-prefixado"
+  },
+  {
+    "text": "titulo prefixado",
+    "label": "tesouro-prefixado"
+  },
+  {
+    "text": "prefixado como funciona?",
+    "label": "tesouro-prefixado"
+  },
+  {
+    "text": "taxa prefixada",
+    "label": "tesouro-prefixado"
+  },
+  {
+    "text": "cdb o que é?",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb risco",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb rende quanto?",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb liquidez",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb fundo гарантия",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb banco",
+    "label": "cdb-liquidez"
+  },
+  {
+    "text": "cdb prazo",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "cdb 1 ano",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "cdb 180 dias",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "cdb prazo fixo",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "cdb longo prazo",
+    "label": "cdb-vencimento"
+  },
+  {
+    "text": "lci o que é?",
+    "label": "lci"
+  },
+  {
+    "text": "lci rendimento",
+    "label": "lci"
+  },
+  {
+    "text": "lci liquidez",
+    "label": "lci"
+  },
+  {
+    "text": "lci banco",
+    "label": "lci"
+  },
+  {
+    "text": "lci agricola",
+    "label": "lci"
+  },
+  {
+    "text": "lca o que é?",
+    "label": "lca"
+  },
+  {
+    "text": "lca rating",
+    "label": "lca"
+  },
+  {
+    "text": "lca안전",
+    "label": "lca"
+  },
+  {
+    "text": "lcaagro",
+    "label": "lca"
+  },
+  {
+    "text": "fii papel o que é?",
+    "label": "fii-papel"
+  },
+  {
+    "text": "fii papel rendimentos",
+    "label": "fii-papel"
+  },
+  {
+    "text": "fii de recebíveis",
+    "label": "fii-papel"
+  },
+  {
+    "text": "fii papel imposto",
+    "label": "fii-papel"
+  },
+  {
+    "text": "fii tijolo o que é?",
+    "label": "fii-tijolo"
+  },
+  {
+    "text": "fii tijoloaluguel",
+    "label": "fii-tijolo"
+  },
+  {
+    "text": "fii física",
+    "label": "fii-tijolo"
+  },
+  {
+    "text": "fii shopping",
+    "label": "fii-tijolo"
+  },
+  {
+    "text": "etf o que é?",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "etf ibovespa",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "etf ações",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "etf index",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "exchange traded fund",
+    "label": "etf-amplo"
+  },
+  {
+    "text": "ação dividendo o que é?",
+    "label": "acao-dividendos"
+  },
+  {
+    "text": "ação pagadora",
+    "label": "acao-dividendos"
+  },
+  {
+    "text": "stock dividend",
+    "label": "acao-dividendos"
+  },
+  {
+    "text": "acao yield",
+    "label": "acao-dividendos"
+  },
+  {
+    "text": "ação crescimento o que é?",
+    "label": "acao-crescimento"
+  },
+  {
+    "text": "growth acción",
+    "label": "acao-crescimento"
+  },
+  {
+    "text": "acao valor",
+    "label": "acao-crescimento"
+  },
+  {
+    "text": "value stocks",
+    "label": "acao-crescimento"
+  },
+  {
+    "text": "poupanca rende?",
+    "label": "poupanca"
+  },
+  {
+    "text": "poupanca rendimento",
+    "label": "poupanca"
+  },
+  {
+    "text": "conta poupança",
+    "label": "poupanca"
+  },
+  {
+    "text": "juros poupança",
+    "label": "poupanca"
+  },
+  {
+    "text": "pgbl o que é?",
+    "label": "previdencia-pgbl"
+  },
+  {
+    "text": "previdência complement ar",
+    "label": "previdencia-pgbl"
+  },
+  {
+    "text": "pgbl imposto renda",
+    "label": "previdencia-pgbl"
+  },
+  {
+    "text": "pgbl deductions",
+    "label": "previdencia-pgbl"
+  },
+  {
+    "text": "vgbl o que é?",
+    "label": "previdencia-vgbl"
+  },
+  {
+    "text": "previdência vida",
+    "label": "previdencia-vgbl"
+  },
+  {
+    "text": "vgbl收益",
+    "label": "previdencia-vgbl"
+  },
+  {
+    "text": "vgblimposto",
+    "label": "previdencia-vgbl"
+  },
+  {
+    "text": "debênture simples",
+    "label": "debentures"
+  },
+  {
+    "text": "debênture incentivada",
+    "label": "debentures"
+  },
+  {
+    "text": "debenturecredit",
+    "label": "debentures"
+  },
+  {
+    "text": "debêntures mercado",
+    "label": "debentures"
+  },
+  {
+    "text": "bitcoin vale a pena?",
+    "label": "criptoativos"
+  },
+  {
+    "text": "ethereum",
+    "label": "criptoativos"
+  },
+  {
+    "text": "criptomoeda segurança",
+    "label": "criptoativos"
+  },
+  {
+    "text": "cryptoativos brasil",
+    "label": "criptoativos"
+  },
+  {
+    "text": "fundo di rendendo?",
+    "label": "fundo-di"
+  },
+  {
+    "text": "fundo di aplicado",
+    "label": "fundo-di"
+  },
+  {
+    "text": "fundo di cdi",
+    "label": "fundo-di"
+  },
+  {
+    "text": "fundo di aplicado",
+    "label": "fundo-di"
+  },
+  {
+    "text": "rdb é bom?",
+    "label": "rdb"
+  },
+  {
+    "text": "rdb o que é?",
+    "label": "rdb"
+  },
+  {
+    "text": "rdb segurança",
+    "label": "rdb"
+  },
+  {
+    "text": "recibo депозитар",
+    "label": "rdb"
   }
 ]

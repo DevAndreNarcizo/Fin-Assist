@@ -24,6 +24,66 @@
     "label": "greeting"
   },
   {
+    "text": "oi chatbot",
+    "label": "greeting"
+  },
+  {
+    "text": "olá",
+    "label": "greeting"
+  },
+  {
+    "text": "oi bom dia",
+    "label": "greeting"
+  },
+  {
+    "text": "ola",
+    "label": "greeting"
+  },
+  {
+    "text": "fala",
+    "label": "greeting"
+  },
+  {
+    "text": "eai",
+    "label": "greeting"
+  },
+  {
+    "text": "ei",
+    "label": "greeting"
+  },
+  {
+    "text": "oiê",
+    "label": "greeting"
+  },
+  {
+    "text": "blz",
+    "label": "greeting"
+  },
+  {
+    "text": "opa",
+    "label": "greeting"
+  },
+  {
+    "text": "e ai",
+    "label": "greeting"
+  },
+  {
+    "text": "hi",
+    "label": "greeting"
+  },
+  {
+    "text": "hello",
+    "label": "greeting"
+  },
+  {
+    "text": "hey",
+    "label": "greeting"
+  },
+  {
+    "text": "oi assistant",
+    "label": "greeting"
+  },
+  {
     "text": "o que você faz?",
     "label": "help_menu"
   },
@@ -45,6 +105,54 @@
   },
   {
     "text": "que tipo de pergunta posso fazer?",
+    "label": "help_menu"
+  },
+  {
+    "text": "me ajuda",
+    "label": "help_menu"
+  },
+  {
+    "text": "o que você sabe fazer?",
+    "label": "help_menu"
+  },
+  {
+    "text": "quais são suas funções?",
+    "label": "help_menu"
+  },
+  {
+    "text": "o que você faz?",
+    "label": "help_menu"
+  },
+  {
+    "text": "me diz o que faz",
+    "label": "help_menu"
+  },
+  {
+    "text": "quais recursos você tem?",
+    "label": "help_menu"
+  },
+  {
+    "text": "me ajuda com o que?",
+    "label": "help_menu"
+  },
+  {
+    "text": "quais funcionalidades?",
+    "label": "help_menu"
+  },
+  {
+    "text": "o que você consegue fazer?",
+    "label": "help_menu"
+  },
+  {
+    "text": "o que pode fazer por mim?",
+    "label": "help_menu"
+  },
+  {
+    "text": "me explica o que faz",
+    "label": "help_menu"
+  },
+  {
+    "text": "quais tarefas você realiza?",
     "label": "help_menu"
   },
   {
@@ -72,6 +180,74 @@
     "label": "expense_log"
   },
   {
+    "text": "gastei 15 no café",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 45 no cinema",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 300 no restaurante",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 150 de internet",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 50 no mercado yesterday",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 25 no bus",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 500 de passagem",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 180 no hospital",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 60 no cinema",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 40 no uber",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 90 de luz",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 70 no mercado hj",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 25 na padaria",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 100 na academia",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 55 no streaming",
+    "label": "expense_log"
+  },
+  {
+    "text": "gastei 30 no lanche",
+    "label": "expense_log"
+  },
+  {
+    "text": "paguei 15 na lanchonete",
+    "label": "expense_log"
+  },
+  {
     "text": "recebi 2500 de salário",
     "label": "income_log"
   },
@@ -93,6 +269,58 @@
   },
   {
     "text": "recebi 100 de reembolso",
+    "label": "income_log"
+  },
+  {
+    "text": "salário de 3000 caiu",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 1500 hj",
+    "label": "income_log"
+  },
+  {
+    "text": "ganhei 2000 do contrato",
+    "label": "income_log"
+  },
+  {
+    "text": "entrou 800 de serviço",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 2500 de salario",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 450 de hora extra",
+    "label": "income_log"
+  },
+  {
+    "text": "ganhei 700 de projeto",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 1800 do trabalho",
+    "label": "income_log"
+  },
+  {
+    "text": "salario caiu 5000",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 120 de ventas",
+    "label": "income_log"
+  },
+  {
+    "text": "ganhei 250 de gorjeta",
+    "label": "income_log"
+  },
+  {
+    "text": "entrou 600 de freelance",
+    "label": "income_log"
+  },
+  {
+    "text": "recebi 3500 hj",
     "label": "income_log"
   },
   {
@@ -120,6 +348,42 @@
     "label": "investment_log"
   },
   {
+    "text": "comprei 500 de tesouro",
+    "label": "investment_log"
+  },
+  {
+    "text": "apliquei 1000 hj",
+    "label": "investment_log"
+  },
+  {
+    "text": "coloquei 2500 em cdb",
+    "label": "investment_log"
+  },
+  {
+    "text": "investi 2000 em fundo",
+    "label": "investment_log"
+  },
+  {
+    "text": "comprei 300 de acao",
+    "label": "investment_log"
+  },
+  {
+    "text": "apliquei 1500 hj",
+    "label": "investment_log"
+  },
+  {
+    "text": "coloquei 700 em lci",
+    "label": "investment_log"
+  },
+  {
+    "text": "investi 400 em crypto",
+    "label": "investment_log"
+  },
+  {
+    "text": "comprei 600 de fii",
+    "label": "investment_log"
+  },
+  {
     "text": "como estão meus gastos?",
     "label": "budget_query"
   },
@@ -141,6 +405,42 @@
   },
   {
     "text": "estou extrapolando o orçamento?",
+    "label": "budget_query"
+  },
+  {
+    "text": "meu gastos estão altos?",
+    "label": "budget_query"
+  },
+  {
+    "text": "quanto gastei esse mes?",
+    "label": "budget_query"
+  },
+  {
+    "text": "mostra meu extrato",
+    "label": "budget_query"
+  },
+  {
+    "text": "meu balanço",
+    "label": "budget_query"
+  },
+  {
+    "text": "quanto tenho de despesa?",
+    "label": "budget_query"
+  },
+  {
+    "text": "estou no negativo?",
+    "label": "budget_query"
+  },
+  {
+    "text": "meu saldo atual",
+    "label": "budget_query"
+  },
+  {
+    "text": "gastos do mês",
+    "label": "budget_query"
+  },
+  {
+    "text": "resumo das despesas",
     "label": "budget_query"
   },
   {
@@ -168,6 +468,38 @@
     "label": "debt_help"
   },
   {
+    "text": "como sair do vermelho?",
+    "label": "debt_help"
+  },
+  {
+    "text": "estou endividado",
+    "label": "debt_help"
+  },
+  {
+    "text": "cartão sem limite",
+    "label": "debt_help"
+  },
+  {
+    "text": "tenho divida no cartão",
+    "label": "debt_help"
+  },
+  {
+    "text": "como quitar cartão?",
+    "label": "debt_help"
+  },
+  {
+    "text": "estou devendo no banco",
+    "label": "debt_help"
+  },
+  {
+    "text": "nome no cpf negativado",
+    "label": "debt_help"
+  },
+  {
+    "text": "como negociar divida?",
+    "label": "debt_help"
+  },
+  {
     "text": "como economizar dinheiro?",
     "label": "savings_help"
   },
@@ -189,6 +521,26 @@
   },
   {
     "text": "quero montar reserva de emergência",
+    "label": "savings_help"
+  },
+  {
+    "text": "dicas de economia",
+    "label": "savings_help"
+  },
+  {
+    "text": "como guardar dinheiro?",
+    "label": "savings_help"
+  },
+  {
+    "text": "preciso economizar",
+    "label": "savings_help"
+  },
+  {
+    "text": "quero guardar mais",
+    "label": "savings_help"
+  },
+  {
+    "text": "como gastar menos?",
     "label": "savings_help"
   },
   {
@@ -216,6 +568,34 @@
     "label": "investment_help"
   },
   {
+    "text": "onde aplicar dinheiro?",
+    "label": "investment_help"
+  },
+  {
+    "text": "qual melhor investimento?",
+    "label": "investment_help"
+  },
+  {
+    "text": "fii ou ação?",
+    "label": "investment_help"
+  },
+  {
+    "text": "tesouro ou cdb?",
+    "label": "investment_help"
+  },
+  {
+    "text": "qual investimento mais seguro?",
+    "label": "investment_help"
+  },
+  {
+    "text": "investimento para iniciante",
+    "label": "investment_help"
+  },
+  {
+    "text": "onde colocar minhas economias?",
+    "label": "investment_help"
+  },
+  {
     "text": "quero juntar dinheiro para viajar",
     "label": "goal_help"
   },
@@ -240,6 +620,30 @@
     "label": "goal_help"
   },
   {
+    "text": "meta de viagem",
+    "label": "goal_help"
+  },
+  {
+    "text": "comprar casa meta",
+    "label": "goal_help"
+  },
+  {
+    "text": "quanto guardar por mês?",
+    "label": "goal_help"
+  },
+  {
+    "text": "planejar compra carro",
+    "label": "goal_help"
+  },
+  {
+    "text": "quando consigo atingir?",
+    "label": "goal_help"
+  },
+  {
+    "text": "quanto falta para meta?",
+    "label": "goal_help"
+  },
+  {
     "text": "gere um relatório financeiro",
     "label": "report_query"
   },
@@ -261,6 +665,30 @@
   },
   {
     "text": "quero relatório das metas",
+    "label": "report_query"
+  },
+  {
+    "text": "gera relatorio",
+    "label": "report_query"
+  },
+  {
+    "text": "exportar dados",
+    "label": "report_query"
+  },
+  {
+    "text": "baixa excel",
+    "label": "report_query"
+  },
+  {
+    "text": "extrato em pdf",
+    "label": "report_query"
+  },
+  {
+    "text": "resumo mensal",
+    "label": "report_query"
+  },
+  {
+    "text": "relatorio de gastos",
     "label": "report_query"
   }
 ]

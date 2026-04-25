@@ -1,0 +1,194 @@
+[
+  {
+    "text": "sou universitário e vivo de bolsa",
+    "label": "estudante"
+  },
+  {
+    "text": "vivo de bolsa porque sou universitário",
+    "label": "estudante"
+  },
+  {
+    "text": "sou universitário e recebo mesada",
+    "label": "estudante"
+  },
+  {
+    "text": "recebo mesada porque sou universitário",
+    "label": "estudante"
+  },
+  {
+    "text": "tenho carteira assinada e recebo salário fixo",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "recebo salário fixo porque tenho carteira assinada",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "tenho carteira assinada e ganho vale refeição",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "ganho vale refeição porque tenho carteira assinada",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "trabalho por conta própria e minha renda varia todo mês",
+    "label": "autonomo"
+  },
+  {
+    "text": "minha renda varia todo mês porque trabalho por conta própria",
+    "label": "autonomo"
+  },
+  {
+    "text": "trabalho por conta própria e não tenho salário fixo",
+    "label": "autonomo"
+  },
+  {
+    "text": "não tenho salário fixo porque trabalho por conta própria",
+    "label": "autonomo"
+  },
+  {
+    "text": "faço freelas e recebo por cliente",
+    "label": "freelancer"
+  },
+  {
+    "text": "recebo por cliente porque faço freelas",
+    "label": "freelancer"
+  },
+  {
+    "text": "faço freelas e fecho projetos avulsos",
+    "label": "freelancer"
+  },
+  {
+    "text": "fecho projetos avulsos porque faço freelas",
+    "label": "freelancer"
+  },
+  {
+    "text": "eu e meu parceiro moramos juntos e dividimos contas da casa",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "dividimos contas da casa porque eu e meu parceiro moramos juntos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "eu e meu parceiro moramos juntos e queremos organizar as finanças do casal",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "queremos organizar as finanças do casal porque eu e meu parceiro moramos juntos",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "eu e minha esposa temos filhos e temos gastos com escola",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "temos gastos com escola porque eu e minha esposa temos filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "eu e minha esposa temos filhos e pagamos despesas das crianças",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "pagamos despesas das crianças porque eu e minha esposa temos filhos",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "sou funcionário público e tenho estabilidade",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "tenho estabilidade porque sou funcionário público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "sou funcionário público e recebo do governo",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "recebo do governo porque sou funcionário público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "abri um negócio agora e preciso cuidar do capital de giro",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "preciso cuidar do capital de giro porque abri um negócio agora",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "abri um negócio agora e meu caixa da empresa é apertado",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "meu caixa da empresa é apertado porque abri um negócio agora",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "estou me aposentando e quero preservar patrimônio",
+    "label": "aposentando"
+  },
+  {
+    "text": "quero preservar patrimônio porque estou me aposentando",
+    "label": "aposentando"
+  },
+  {
+    "text": "estou me aposentando e preciso planejar a transição",
+    "label": "aposentando"
+  },
+  {
+    "text": "preciso planejar a transição porque estou me aposentando",
+    "label": "aposentando"
+  },
+  {
+    "text": "ganho muito por mês e quero eficiência fiscal",
+    "label": "renda-alta"
+  },
+  {
+    "text": "quero eficiência fiscal porque ganho muito por mês",
+    "label": "renda-alta"
+  },
+  {
+    "text": "ganho muito por mês e quero organizar patrimônio maior",
+    "label": "renda-alta"
+  },
+  {
+    "text": "quero organizar patrimônio maior porque ganho muito por mês",
+    "label": "renda-alta"
+  },
+  {
+    "text": "ganho pouco por mês e preciso priorizar contas essenciais",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "preciso priorizar contas essenciais porque ganho pouco por mês",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "ganho pouco por mês e cada gasto pesa no meu orçamento",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "cada gasto pesa no meu orçamento porque ganho pouco por mês",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "estou estudando para concurso e tenho orçamento apertado enquanto estudo",
+    "label": "concurseiro"
+  },
+  {
+    "text": "tenho orçamento apertado enquanto estudo porque estou estudando para concurso",
+    "label": "concurseiro"
+  },
+  {
+    "text": "estou estudando para concurso e faço bicos para complementar renda",
+    "label": "concurseiro"
+  },
+  {
+    "text": "faço bicos para complementar renda porque estou estudando para concurso",
+    "label": "concurseiro"
+  }
+]

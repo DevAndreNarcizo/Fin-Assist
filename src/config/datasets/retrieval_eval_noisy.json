@@ -1,0 +1,72 @@
+[
+  {
+    "query": "tô na facul, faço estágio e preciso parar de me embolar com dinheiro",
+    "expected_doc_ids": [
+      "perfil-estudante",
+      "orcamento-essencial"
+    ]
+  },
+  {
+    "query": "meu nome foi parar no serasa e eu quero sair dessa bagunça",
+    "expected_doc_ids": [
+      "situacao-nome-sujo",
+      "dividas-cara"
+    ]
+  },
+  {
+    "query": "pra reserva, deixar no tesouro selic ainda faz sentido?",
+    "expected_doc_ids": [
+      "produto-tesouro-selic",
+      "reserva-emergencia"
+    ]
+  },
+  {
+    "query": "sou autônomo, ganho picado e queria ter mais controle",
+    "expected_doc_ids": [
+      "perfil-autonomo",
+      "reserva-emergencia"
+    ]
+  },
+  {
+    "query": "quero algo tipo etf pra longo prazo sem ficar escolhendo ação",
+    "expected_doc_ids": [
+      "produto-etf-amplo",
+      "fiis-acoes-etfs"
+    ]
+  },
+  {
+    "query": "tô querendo trocar de carro e preciso planejar essa meta direito",
+    "expected_doc_ids": [
+      "situacao-compra-carro",
+      "meta-financeira"
+    ]
+  },
+  {
+    "query": "caiu meu primeiro salário e eu não quero fazer besteira",
+    "expected_doc_ids": [
+      "situacao-primeiro-salario",
+      "orcamento-essencial"
+    ]
+  },
+  {
+    "query": "vem bebê aí e eu preciso arrumar a casa financeira antes",
+    "expected_doc_ids": [
+      "situacao-nascimento-filho",
+      "perfil-casal-com-filhos"
+    ]
+  },
+  {
+    "query": "pra curto prazo, fico entre lci e cdb e não sei qual encaixa melhor",
+    "expected_doc_ids": [
+      "produto-lci",
+      "tesouro-cdb-lci"
+    ]
+  },
+  {
+    "query": "esse pix tá estranho demais, tô achando que é golpe",
+    "expected_doc_ids": [
+      "situacao-pix-suspeito",
+      "seguranca-fraudes"
+    ]
+  }
+]

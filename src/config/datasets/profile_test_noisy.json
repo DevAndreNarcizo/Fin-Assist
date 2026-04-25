@@ -1,0 +1,98 @@
+[
+  {
+    "text": "tô na facul, faço estágio e ainda dependo de bolsa pra fechar o mês",
+    "label": "estudante"
+  },
+  {
+    "text": "vida de universitário: mesada, estágio e conta chegando",
+    "label": "estudante"
+  },
+  {
+    "text": "assinei carteira agora e ainda tô aprendendo a lidar com salário",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "primeiro trampo clt, vale e salário fixo pingando todo mês",
+    "label": "clt-iniciante"
+  },
+  {
+    "text": "sou autônomo raiz, tem mês ótimo e mês bem fraco",
+    "label": "autonomo"
+  },
+  {
+    "text": "vivo por conta própria e meu faturamento nunca é igual",
+    "label": "autonomo"
+  },
+  {
+    "text": "me viro com freelas e projeto curto, nada muito fixo",
+    "label": "freelancer"
+  },
+  {
+    "text": "um cliente paga hoje, outro some amanhã: vida de freelancer",
+    "label": "freelancer"
+  },
+  {
+    "text": "eu e minha esposa tocamos a casa juntos, mas sem filhos por enquanto",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "somos só nós dois, dupla renda e vários planos em casal",
+    "label": "casal-sem-filhos"
+  },
+  {
+    "text": "aqui em casa tem filho, escola e gasto surgindo toda hora",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "família com criança pequena, escola e remédio pesando no bolso",
+    "label": "casal-com-filhos"
+  },
+  {
+    "text": "sou concursado e tenho aquela estabilidade clássica do serviço público",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "trabalho em órgão público, salário previsível e cabeça no longo prazo",
+    "label": "servidor-publico"
+  },
+  {
+    "text": "abri empresa faz pouco tempo e ainda tô entendendo o caixa do negócio",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "negócio novinho, capital de giro curto e muito cuidado com dinheiro",
+    "label": "empreendedor-iniciante"
+  },
+  {
+    "text": "tô praticamente na porta da aposentadoria e quero reduzir risco",
+    "label": "aposentando"
+  },
+  {
+    "text": "falta pouco pra eu parar de trabalhar, agora penso mais em preservar",
+    "label": "aposentando"
+  },
+  {
+    "text": "ganho bem, sobra dinheiro, mas quero arrumar a parte fiscal",
+    "label": "renda-alta"
+  },
+  {
+    "text": "minha renda é alta, só que quero investir melhor e pagar menos imposto dentro da lei",
+    "label": "renda-alta"
+  },
+  {
+    "text": "a grana aqui é curta e qualquer compra errada desmonta o mês",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "ganho pouco e vivo escolhendo qual conta paga primeiro",
+    "label": "renda-baixa"
+  },
+  {
+    "text": "tô estudando pra concurso e fazendo bico pra me manter",
+    "label": "concurseiro"
+  },
+  {
+    "text": "rotina de concurseiro: estudo, orçamento apertado e zero estabilidade ainda",
+    "label": "concurseiro"
+  }
+]

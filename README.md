@@ -1,157 +1,235 @@
-# Fin-Assist PRO 🚀
+# Fin-Assist PRO
 
-**Fin-Assist PRO** é um assistente financeiro pessoal de desktop, moderno e inteligente, desenvolvido em Python. Ele combina uma interface elegante ("Dark Premium") com o poder da Inteligência Artificial e Machine Learning para ajudar você a gerenciar suas finanças, prever gastos e categorizar transações automaticamente.
+Fin-Assist PRO é um assistente financeiro pessoal de desktop, desenvolvido em Python com interface gráfica moderna (Dark Premium). Combina Machine Learning e Inteligência Artificial para categorização automática de transações, previsão de gastos, detecção de anomalias e um chatbot financeiro conversacional com RAG local.
 
-## ✨ Funcionalidades Principais
+Desenvolvido como Trabalho de Conclusão de Curso (TCC) por **André Narcizo**.
 
-*   **📊 Dashboard Interativo:** Visão geral do seu patrimônio, receitas, despesas e gráficos de tendência.
-*   **🤖 Chatbot com IA (FinBot):** Converse com seu assistente financeiro! Peça para registrar gastos ("Gastei 50 no almoço"), receitas ou investimentos usando linguagem natural.
-*   **🧠 Machine Learning Integrado:**
-    *   **Classificação Automática:** Sugere a categoria correta para suas transações com base na descrição.
-    *   **Previsão de Gastos:** Estima seus gastos futuros com base no histórico.
-    *   **Detecção de Anomalias:** Alerta sobre transações suspeitas ou fora do padrão.
-*   **💸 Gestão Completa:**
-    *   Registro rápido de Receitas, Despesas e Investimentos.
-    *   Sistema de Metas Financeiras com barras de progresso.
-    *   Relatórios em PDF e Exportação de Dados (CSV/JSON).
-*   **🔐 Segurança e Nuvem:**
-    *   Autenticação via **Google** ou E-mail/Senha.
-    *   Dados sincronizados na nuvem com **Supabase**.
-*   **🎨 Design Premium (Black & Gold):**
-    *   Interface "Dark Mode" profunda com detalhes em dourado e roxo.
-    *   Telas de Login e Registro redesenhadas com layout de **Card Flutuante**.
-    *   Identidade visual exclusiva com Logo e Ícones personalizados.
+## 📱 Funcionalidades
 
-## 🛠️ Tecnologias Utilizadas
+### Dashboard
+- Visão geral do patrimônio, receitas, despesas e investimentos
+- Gráficos de tendência e histórico financeiro
 
-*   **Frontend (Desktop):** [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) (Python)
-*   **Backend & Banco de Dados:** [Supabase](https://supabase.com/) (PostgreSQL + Auth)
-*   **Inteligência Artificial:**
-    *   Scikit-Learn (Random Forest, Naive Bayes)
-    *   Google Gemini API (opcional, para inteligência conversacional avançada)
-*   **Integrações:** Google Cloud Platform (OAuth 2.0)
+### Chatbot IA (FinBot)
+- Chatbot financeiro com RAG local (sem dependência de API externa)
+- Integração opcional com Google Gemini API para respostas avançadas
+- Comandos em linguagem natural: "Gastei 50 no almoço", "Recebi 1500 de aluguel"
+- Classificação automática de intenções e situações financeiras
 
-## ⚙️ Pré-requisitos
+### Machine Learning
+- **Classificação automática:** Sugere categoria correta com base na descrição da transação
+- **Previsão de gastos:** Estima gastos futuros com base no histórico (Random Forest)
+- **Detecção de anomalias:** Alerta sobre transações suspeitas (Isolation Forest)
 
-*   Python 3.10 ou superior.
-*   Conta no [Supabase](https://supabase.com/).
-*   (Opcional) Conta no Google Cloud (para login Google).
-*   (Opcional) Chave de API Google Gemini (para chatbot avançado).
+### Gestão Financeira
+- Registro de Receitas, Despesas e Investimentos
+- Metas financeiras com barras de progresso
+- Relatórios em PDF e exportação CSV/JSON
 
-## 🚀 Instalação e Configuração
+### Segurança e Nuvem
+- Autenticação via Google OAuth 2.0 ou E-mail/Senha
+- Dados sincronizados na nuvem com Supabase (PostgreSQL)
+- Rate limiting, sanitização de inputs e logs de segurança
 
-### Instalação Automática (Recomendado)
+## 🚀 Tecnologias
+
+- **Interface:** [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) (Python)
+- **Backend & Banco:** [Supabase](https://supabase.com/) (PostgreSQL + Auth)
+- **Machine Learning:** Scikit-Learn (Random Forest, Naive Bayes, Isolation Forest)
+- **IA Conversacional:** Google Gemini API (opcional) + RAG local
+- **Autenticação:** Google Cloud Platform (OAuth 2.0)
+- **Relatórios:** ReportLab (PDF), Matplotlib (gráficos)
+
+## 📋 Pré-requisitos
+
+Antes de começar, você precisa ter instalado:
+
+- [Python 3.10+](https://www.python.org/downloads/)
+- [Git](https://git-scm.com)
+- Conta no [Supabase](https://supabase.com/) (gratuito)
+- (Opcional) Projeto no [Google Cloud](https://console.cloud.google.com/) para OAuth
+- (Opcional) Chave de API [Google Gemini](https://aistudio.google.com/) para chatbot avançado
+
+## 🔧 Instalação
+
+### 1. Clone o repositório
+
 ```bash
-# Clone o repositório
-git clone https://seu-repositorio/fin-assist-pro.git
-cd fin-assist-pro
-
-# Execute o setup automático
-python setup.py
+git clone https://github.com/DevAndreNarcizo/Fin-Assist.git
+cd Fin-Assist
 ```
 
-### Instalação Manual
+### 2. Crie e ative o ambiente virtual
 
-### 1. Clone o Repositório
 ```bash
-git clone https://seu-repositorio/fin-assist-pro.git
-cd fin-assist-pro
-```
-
-### 2. Crie um Ambiente Virtual
-```bash
-python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/Mac:
+# Linux/macOS
+python3 -m venv venv
 source venv/bin/activate
+
+# Windows
+python -m venv venv
+.\venv\Scripts\activate
 ```
 
-### 3. Instale as Dependências
+> **Nota (Debian/Ubuntu):** se falhar com "ensurepip is not available", execute antes:
+> `sudo apt install python3-venv`
+
+### 3. Instale as dependências
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure as Variáveis de Ambiente
-```bash
-# Copie o arquivo de exemplo
-cp .env.example .env
+### 4. Configure as variáveis de ambiente
 
-# Edite o arquivo .env com suas credenciais reais
+```bash
+cp .env.example .env
 ```
 
-**⚠️ IMPORTANTE**: Configure suas credenciais reais no arquivo `.env`:
+Edite o arquivo `.env` com suas credenciais reais:
 
 ```env
 # Supabase (Obrigatório)
-SUPABASE_URL=sua_url_supabase_real
-SUPABASE_ANON_KEY=sua_chave_supabase_real
+SUPABASE_URL=sua_url_supabase_aqui
+SUPABASE_ANON_KEY=sua_chave_supabase_aqui
 
 # IA (Opcional)
-GEMINI_API_KEY=sua_chave_gemini_real
+GEMINI_API_KEY=sua_chave_gemini_aqui
+
+# Porta OAuth (Padrão: 3000)
+OAUTH_CALLBACK_PORT=3000
 ```
 
-### 5. Configuração do Banco de Dados
-O sistema utiliza o Supabase. Certifique-se de aplicar as migrações SQL (encontradas em `src/database/migrations`) no SQL Editor do seu projeto Supabase para criar as tabelas necessárias (`profiles`, `transactions`, `goals`, etc.).
+### 5. Configure o banco de dados
 
-### 6. Execute a Aplicação
+No SQL Editor do seu projeto Supabase, execute os arquivos de migração na ordem:
+
+```
+src/database/migrations/001_initial_schema.sql
+src/database/migrations/002_anomaly_alerts.sql
+```
+
+## ▶️ Executando o projeto
+
 ```bash
 python main.py
 ```
 
-## 🔒 Segurança
+## 🏗️ Estrutura do Projeto
 
-**ATENÇÃO**: Este projeto implementa várias camadas de segurança:
+```
+Fin-Assist/
+├── main.py                          # Entry point
+├── run_tests.py                     # Runner de testes
+├── validate_project.py              # Validação do projeto
+├── requirements.txt
+├── .env.example
+├── src/
+│   ├── config/
+│   │   ├── settings.py              # Configurações globais
+│   │   ├── supabase_client.py       # Conexão Supabase
+│   │   ├── chatbot_responses.json   # Respostas fallback do chatbot
+│   │   ├── financial_knowledge_base.json  # Base de conhecimento RAG
+│   │   └── datasets/                # Datasets de treino e avaliação ML
+│   ├── controllers/
+│   │   ├── auth_controller.py
+│   │   ├── transaction_controller.py
+│   │   ├── category_controller.py
+│   │   ├── goal_controller.py
+│   │   ├── ml_controller.py
+│   │   └── chatbot_controller.py    # Chatbot com RAG local + Gemini
+│   ├── ml/
+│   │   └── models/
+│   │       ├── spending_predictor.py    # Previsão de gastos (Random Forest)
+│   │       ├── category_classifier.py  # Classificação de categorias (Naive Bayes)
+│   │       ├── anomaly_detector.py     # Detecção de anomalias (Isolation Forest)
+│   │       └── text_classifier.py      # Classificador de intenções
+│   ├── utils/
+│   │   ├── local_rag.py             # Pipeline RAG local
+│   │   ├── chat_context.py          # Gerenciamento de contexto do chat
+│   │   ├── cache.py
+│   │   ├── security.py
+│   │   ├── logger.py
+│   │   ├── chart_generator.py
+│   │   └── pdf_generator.py
+│   ├── database/
+│   │   └── migrations/
+│   │       ├── 001_initial_schema.sql
+│   │       └── 002_anomaly_alerts.sql
+│   └── views/
+│       ├── login_view.py
+│       ├── register_view.py
+│       ├── main_view.py
+│       └── components/              # Componentes reutilizáveis da UI
+└── tests/
+    ├── test_ml_models.py
+    ├── test_controllers.py
+    ├── test_cache.py
+    ├── test_security.py
+    ├── test_validation_utils.py
+    └── test_chat_context.py
+```
 
-- ✅ **Validação robusta** de todas as entradas
-- ✅ **Rate limiting** para prevenir ataques
-- ✅ **Sanitização** contra XSS e injeção
-- ✅ **Criptografia** de senhas com bcrypt
-- ✅ **Variáveis de ambiente** para credenciais
-- ✅ **Logs de segurança** para monitoramento
+## 🔨 Comandos Úteis
 
-## 🧪 Testes
+### Executar todos os testes
 
-### Executar Todos os Testes
 ```bash
 python run_tests.py
 ```
 
-### Executar Apenas Testes de Segurança
+### Executar apenas testes de segurança
+
 ```bash
 python run_tests.py --security
 ```
 
-### Validar Implementações
+### Validar implementações do projeto
+
 ```bash
 python validate_project.py
 ```
 
-## 📊 Cobertura de Testes
+### Avaliar pipeline do chatbot RAG
 
-- ✅ Testes de segurança (validação, sanitização, rate limiting)
-- ✅ Testes de controladores (transações, autenticação)
-- ✅ Testes de cache e performance
-- ✅ Testes de modelos ML
-- ✅ Testes de integração com Supabase
+```bash
+python scripts/evaluate_chatbot_pipeline.py
+```
 
-## ⚡ Performance
+## 🐛 Problemas Comuns
 
-- ✅ **Cache inteligente** com TTL configurável
-- ✅ **Queries otimizadas** com limites de resultados
-- ✅ **Conexões persistentes** com health check
-- ✅ **Lazy loading** de componentes pesados
-- ✅ **Compressão** de dados em trânsito
+### Erro: `No module named 'customtkinter'`
 
-## 📝 Uso do Chatbot (Comandos de Voz/Texto)
+Certifique-se de ter ativado o ambiente virtual antes de executar:
 
-Mesmo sem a API do Gemini, o **FinBot** entende comandos simples localmente:
+```bash
+source venv/bin/activate  # Linux/macOS
+.\venv\Scripts\activate   # Windows
+pip install -r requirements.txt
+```
 
-*   **Despesas:** "Gastei 20 no uber", "Paguei 100 na conta de luz"
-*   **Receitas:** "Recebi 1500 de aluguel", "Ganhei 500 de bônus"
-*   **Investimentos:** "Investi 1000 em ações", "Apliquei 500 no cdb"
+### Erro de OAuth: porta em uso
 
-O sistema identificará o valor, a descrição e categorizará automaticamente!
+Configure uma porta alternativa no `.env`:
 
----
-Desenvolvido com ❤️ por **André Narcizo**.
+```env
+OAUTH_CALLBACK_PORT=3001
+```
+
+### Erro de conexão com Supabase
+
+Verifique se `SUPABASE_URL` e `SUPABASE_ANON_KEY` estão corretos no `.env` e se as migrações SQL foram aplicadas.
+
+### Chatbot sem resposta avançada
+
+O FinBot funciona sem API externa via RAG local. Para respostas avançadas, configure `GEMINI_API_KEY` no `.env`.
+
+## 📄 Licença
+
+Este projeto foi desenvolvido para fins acadêmicos (TCC). Todos os direitos reservados ao autor.
+
+## 👤 Autor
+
+**André Luis Narcizo da Silva Junior**
+- GitHub: [@DevAndreNarcizo](https://github.com/DevAndreNarcizo)
+- E-mail: andre.narcizo@sysout.com.br

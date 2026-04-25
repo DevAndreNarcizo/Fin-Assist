@@ -1,0 +1,242 @@
+[
+  {
+    "text": "fui negativado e preciso limpar meu nome",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "preciso limpar meu nome porque fui negativado",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "fui negativado e quero sair da negativação",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "quero sair da negativação porque fui negativado",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "tenho salário variável e alguns meses ganho muito e outros pouco",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "alguns meses ganho muito e outros pouco porque tenho salário variável",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "tenho salário variável e dependo de comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "dependo de comissão porque tenho salário variável",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "fui demitido recentemente e preciso reorganizar as contas após demissão",
+    "label": "desemprego"
+  },
+  {
+    "text": "preciso reorganizar as contas após demissão porque fui demitido recentemente",
+    "label": "desemprego"
+  },
+  {
+    "text": "fui demitido recentemente e minha renda sumiu",
+    "label": "desemprego"
+  },
+  {
+    "text": "minha renda sumiu porque fui demitido recentemente",
+    "label": "desemprego"
+  },
+  {
+    "text": "entrou meu primeiro pagamento e não sei como usar meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "não sei como usar meu primeiro salário porque entrou meu primeiro pagamento",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "entrou meu primeiro pagamento e quero organizar o primeiro pagamento",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "quero organizar o primeiro pagamento porque entrou meu primeiro pagamento",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "estou planejando mudança para outra cidade e quero organizar os custos da mudança",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "quero organizar os custos da mudança porque estou planejando mudança para outra cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "estou planejando mudança para outra cidade e preciso planejar aluguel e transporte da mudança",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "preciso planejar aluguel e transporte da mudança porque estou planejando mudança para outra cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "meu casamento está chegando e preciso planejar os gastos do casamento",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "preciso planejar os gastos do casamento porque meu casamento está chegando",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "meu casamento está chegando e quero controlar orçamento da festa",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "quero controlar orçamento da festa porque meu casamento está chegando",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "estamos esperando um bebê e preciso me organizar para chegada do bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "preciso me organizar para chegada do bebê porque estamos esperando um bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "estamos esperando um bebê e quero planejar fraldas e despesas do bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "quero planejar fraldas e despesas do bebê porque estamos esperando um bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "vou financiar um carro e quero saber se o carro cabe no orçamento",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero saber se o carro cabe no orçamento porque vou financiar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "vou financiar um carro e estou vendo troca de carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "estou vendo troca de carro porque vou financiar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "vou financiar uma casa e quero saber se o financiamento cabe no orçamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero saber se o financiamento cabe no orçamento porque vou financiar uma casa",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "vou financiar uma casa e preciso guardar para entrada do apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "preciso guardar para entrada do apartamento porque vou financiar uma casa",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "meu saldo está negativo e quero estabilizar meu caixa",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero estabilizar meu caixa porque meu saldo está negativo",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "meu saldo está negativo e quero parar de ficar negativo",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero parar de ficar negativo porque meu saldo está negativo",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "ganhei uma renda extra e não sei para onde direcionar esse valor extra",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "não sei para onde direcionar esse valor extra porque ganhei uma renda extra",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "ganhei uma renda extra e quero usar bem o bônus",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "quero usar bem o bônus porque ganhei uma renda extra",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "entrou um valor de herança e quero organizar a herança recebida",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "quero organizar a herança recebida porque entrou um valor de herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "entrou um valor de herança e não sei como alocar o valor herdado",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "não sei como alocar o valor herdado porque entrou um valor de herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "acho que caí em golpe no pix e fiz um pix para conta errada",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "fiz um pix para conta errada porque acho que caí em golpe no pix",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "acho que caí em golpe no pix e estou desconfiado de uma transferência pix",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "estou desconfiado de uma transferência pix porque acho que caí em golpe no pix",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "estou gastando demais e quero parar de gastar sem perceber",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "quero parar de gastar sem perceber porque estou gastando demais",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "estou gastando demais e meu orçamento virou bagunça",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meu orçamento virou bagunça porque estou gastando demais",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "tenho uma viagem para planejar e quero guardar para uma viagem",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero guardar para uma viagem porque tenho uma viagem para planejar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "tenho uma viagem para planejar e vou viajar em alguns meses",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "vou viajar em alguns meses porque tenho uma viagem para planejar",
+    "label": "meta-viagem"
+  }
+]

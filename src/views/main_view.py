@@ -2,6 +2,7 @@ import customtkinter as ctk
 import threading
 from src.controllers.transaction_controller import TransactionController
 from src.controllers.goal_controller import GoalController
+from src.controllers.budget_controller import BudgetController
 from src.controllers.chatbot_controller import ChatbotController
 from src.controllers.ml_controller import MLController
 from src.views.components.ml_card import MLInsightCard
@@ -37,8 +38,14 @@ class MainView(ctk.CTkFrame):
         # Inicializa Controllers
         self.transaction_controller = TransactionController(user)
         self.goal_controller = GoalController(user)
+        self.budget_controller = BudgetController(user)
         self.ml_controller = MLController(user.id)
-        self.chatbot_controller = ChatbotController(user, self.transaction_controller, self.goal_controller)
+        self.chatbot_controller = ChatbotController(
+            user,
+            self.transaction_controller,
+            self.goal_controller,
+            self.budget_controller,
+        )
         
         self.setup_ui()
     
@@ -692,8 +699,6 @@ class MainView(ctk.CTkFrame):
             return False
 
     # ------------------------------------------------------------------
-<<<<<<< HEAD
-=======
     # Background Prefetch & ML Training
     # ------------------------------------------------------------------
     def _prefetch_and_train_background(self):
@@ -811,7 +816,6 @@ class MainView(ctk.CTkFrame):
         threading.Thread(target=_train, daemon=True).start()
 
     # ------------------------------------------------------------------
->>>>>>> 9cff582 (fix: improve cross-platform icon support, add OAuth port error handling, and resolve dashboard background task deadlocks)
     # Utilitário: executa função pesada em thread e atualiza UI via after
     # ------------------------------------------------------------------
     def _run_db_async(self, fetch_fn, callback_fn, loading_widget=None):
@@ -848,20 +852,10 @@ class MainView(ctk.CTkFrame):
         if metas is None:
             metas = self.goal_controller.get_goals()
 
-<<<<<<< HEAD
         saldo = summary['balance']
         receitas = summary['income']
         despesas = summary['expense']
         investimentos = summary['investment']
-=======
-        receitas = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'income')
-        despesas = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'expense')
-        investimentos = sum(float(t.get('amount', 0) or 0) for t in transacoes if t.get('type') == 'investment')
-
-        ml_prediction = ml_prediction or {}
-        prev_gastos = ml_prediction.get('predicted_total', 0)
-        prev_conf = ml_prediction.get('confidence', 0)
->>>>>>> 9cff582 (fix: improve cross-platform icon support, add OAuth port error handling, and resolve dashboard background task deadlocks)
 
         # ═══════════════════════════════════════════════
         # LINHA 1 — Cards financeiros
@@ -1834,6 +1828,9 @@ class MainView(ctk.CTkFrame):
     def _bind_mouse_wheel_to_all(self, widget):
         # Mantido para retrocompatibilidade se necessário, mas prefira o _custom
         self._bind_mouse_wheel_to_all_custom(widget, self.chat_output)
+
+    def _add_chat_message(self, sender, message, message_type="bot"):
+        """Renderiza uma mensagem no painel do chat."""
         C = self.COLORS
         # Frame da mensagem (Bolha)
         bubble_frame = ctk.CTkFrame(self.chat_output, fg_color="transparent")

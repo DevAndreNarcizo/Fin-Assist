@@ -1,0 +1,722 @@
+[
+  {
+    "text": "estou com nome sujo e preciso limpar meu nome",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "preciso limpar meu nome porque estou com nome sujo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "estou com nome sujo e quero sair da negativação",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "quero sair da negativação porque estou com nome sujo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "estou com nome sujo e tenho dívida em atraso no cpf",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "tenho dívida em atraso no cpf porque estou com nome sujo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "estou com nome sujo e preciso renegociar dívida vencida",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "preciso renegociar dívida vencida porque estou com nome sujo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "estou com nome sujo e meu nome foi parar no serasa",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "meu nome foi parar no serasa porque estou com nome sujo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "estou com nome sujo e preciso regularizar meu cadastro",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "preciso regularizar meu cadastro porque estou com nome sujo",
+    "label": "nome-sujo"
+  },
+  {
+    "text": "meu salário varia com comissão e alguns meses ganho muito e outros pouco",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "alguns meses ganho muito e outros pouco porque meu salário varia com comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "meu salário varia com comissão e dependo de comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "dependo de comissão porque meu salário varia com comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "meu salário varia com comissão e não sei quanto vai entrar no mês",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "não sei quanto vai entrar no mês porque meu salário varia com comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "meu salário varia com comissão e minha renda tem sazonalidade",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "minha renda tem sazonalidade porque meu salário varia com comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "meu salário varia com comissão e o valor do salário nunca é igual",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "o valor do salário nunca é igual porque meu salário varia com comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "meu salário varia com comissão e minha comissão muda bastante",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "minha comissão muda bastante porque meu salário varia com comissão",
+    "label": "salario-variavel"
+  },
+  {
+    "text": "estou desempregado e preciso reorganizar as contas após demissão",
+    "label": "desemprego"
+  },
+  {
+    "text": "preciso reorganizar as contas após demissão porque estou desempregado",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou desempregado e minha renda sumiu",
+    "label": "desemprego"
+  },
+  {
+    "text": "minha renda sumiu porque estou desempregado",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou desempregado e estou sem salário agora",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou sem salário agora porque estou desempregado",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou desempregado e quero cortar gastos porque perdi o emprego",
+    "label": "desemprego"
+  },
+  {
+    "text": "quero cortar gastos porque perdi o emprego porque estou desempregado",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou desempregado e estou procurando trabalho",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou procurando trabalho porque estou desempregado",
+    "label": "desemprego"
+  },
+  {
+    "text": "estou desempregado e preciso usar a reserva no desemprego",
+    "label": "desemprego"
+  },
+  {
+    "text": "preciso usar a reserva no desemprego porque estou desempregado",
+    "label": "desemprego"
+  },
+  {
+    "text": "recebi meu primeiro salário e não sei como usar meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "não sei como usar meu primeiro salário porque recebi meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "recebi meu primeiro salário e quero organizar o primeiro pagamento",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "quero organizar o primeiro pagamento porque recebi meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "recebi meu primeiro salário e quero dividir meu primeiro salário direito",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "quero dividir meu primeiro salário direito porque recebi meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "recebi meu primeiro salário e estou começando a vida financeira agora",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "estou começando a vida financeira agora porque recebi meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "recebi meu primeiro salário e não quero gastar tudo no primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "não quero gastar tudo no primeiro salário porque recebi meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "recebi meu primeiro salário e preciso planejar meu primeiro holerite",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "preciso planejar meu primeiro holerite porque recebi meu primeiro salário",
+    "label": "primeiro-salario"
+  },
+  {
+    "text": "vou me mudar de cidade e quero organizar os custos da mudança",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "quero organizar os custos da mudança porque vou me mudar de cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou me mudar de cidade e preciso planejar aluguel e transporte da mudança",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "preciso planejar aluguel e transporte da mudança porque vou me mudar de cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou me mudar de cidade e a mudança vai mexer no meu orçamento",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "a mudança vai mexer no meu orçamento porque vou me mudar de cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou me mudar de cidade e vou ter custos para morar em outra cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou ter custos para morar em outra cidade porque vou me mudar de cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou me mudar de cidade e preciso guardar para a mudança",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "preciso guardar para a mudança porque vou me mudar de cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou me mudar de cidade e quero estimar despesas da mudança",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "quero estimar despesas da mudança porque vou me mudar de cidade",
+    "label": "mudanca-cidade"
+  },
+  {
+    "text": "vou casar em alguns meses e preciso planejar os gastos do casamento",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "preciso planejar os gastos do casamento porque vou casar em alguns meses",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vou casar em alguns meses e quero controlar orçamento da festa",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "quero controlar orçamento da festa porque vou casar em alguns meses",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vou casar em alguns meses e vou gastar com cerimônia e recepção",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vou gastar com cerimônia e recepção porque vou casar em alguns meses",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vou casar em alguns meses e preciso juntar para o casamento",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "preciso juntar para o casamento porque vou casar em alguns meses",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vou casar em alguns meses e os custos do casamento estão pesando",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "os custos do casamento estão pesando porque vou casar em alguns meses",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "vou casar em alguns meses e quero organizar as despesas do evento",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "quero organizar as despesas do evento porque vou casar em alguns meses",
+    "label": "casamento-proximo"
+  },
+  {
+    "text": "meu filho vai nascer e preciso me organizar para chegada do bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "preciso me organizar para chegada do bebê porque meu filho vai nascer",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "meu filho vai nascer e quero planejar fraldas e despesas do bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "quero planejar fraldas e despesas do bebê porque meu filho vai nascer",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "meu filho vai nascer e a chegada do filho vai mudar os gastos",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "a chegada do filho vai mudar os gastos porque meu filho vai nascer",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "meu filho vai nascer e quero montar reserva para o bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "quero montar reserva para o bebê porque meu filho vai nascer",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "meu filho vai nascer e estou calculando custos do nascimento",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "estou calculando custos do nascimento porque meu filho vai nascer",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "meu filho vai nascer e quero preparar o orçamento para o bebê",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "quero preparar o orçamento para o bebê porque meu filho vai nascer",
+    "label": "nascimento-filho"
+  },
+  {
+    "text": "quero comprar um carro e quero saber se o carro cabe no orçamento",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero saber se o carro cabe no orçamento porque quero comprar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero comprar um carro e estou vendo troca de carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "estou vendo troca de carro porque quero comprar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero comprar um carro e preciso calcular parcela do carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "preciso calcular parcela do carro porque quero comprar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero comprar um carro e quero organizar a meta do carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero organizar a meta do carro porque quero comprar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero comprar um carro e estou comparando comprar ou financiar carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "estou comparando comprar ou financiar carro porque quero comprar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero comprar um carro e quero juntar para entrada do veículo",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero juntar para entrada do veículo porque quero comprar um carro",
+    "label": "compra-carro"
+  },
+  {
+    "text": "quero comprar um apartamento e quero saber se o financiamento cabe no orçamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero saber se o financiamento cabe no orçamento porque quero comprar um apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero comprar um apartamento e preciso guardar para entrada do apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "preciso guardar para entrada do apartamento porque quero comprar um apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero comprar um apartamento e estou organizando a compra da casa própria",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "estou organizando a compra da casa própria porque quero comprar um apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero comprar um apartamento e vou assumir prestação de imóvel",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "vou assumir prestação de imóvel porque quero comprar um apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero comprar um apartamento e quero montar meta para imóvel",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero montar meta para imóvel porque quero comprar um apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero comprar um apartamento e quero avaliar custos da compra do imóvel",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero avaliar custos da compra do imóvel porque quero comprar um apartamento",
+    "label": "compra-imovel"
+  },
+  {
+    "text": "quero sair do vermelho e quero estabilizar meu caixa",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero estabilizar meu caixa porque quero sair do vermelho",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero sair do vermelho e quero parar de ficar negativo",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero parar de ficar negativo porque quero sair do vermelho",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero sair do vermelho e preciso reorganizar meu saldo",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "preciso reorganizar meu saldo porque quero sair do vermelho",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero sair do vermelho e quero recuperar controle do dinheiro",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero recuperar controle do dinheiro porque quero sair do vermelho",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero sair do vermelho e meu dinheiro acaba antes do mês",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "meu dinheiro acaba antes do mês porque quero sair do vermelho",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero sair do vermelho e quero deixar de fechar no negativo",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "quero deixar de fechar no negativo porque quero sair do vermelho",
+    "label": "volta-ao-azul"
+  },
+  {
+    "text": "recebi um bônus agora e não sei para onde direcionar esse valor extra",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "não sei para onde direcionar esse valor extra porque recebi um bônus agora",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi um bônus agora e quero usar bem o bônus",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "quero usar bem o bônus porque recebi um bônus agora",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi um bônus agora e preciso decidir o que fazer com a renda extra",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "preciso decidir o que fazer com a renda extra porque recebi um bônus agora",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi um bônus agora e quero aplicar um dinheiro inesperado",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "quero aplicar um dinheiro inesperado porque recebi um bônus agora",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi um bônus agora e recebi um valor fora do normal",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi um valor fora do normal porque recebi um bônus agora",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi um bônus agora e quero aproveitar melhor a entrada extra",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "quero aproveitar melhor a entrada extra porque recebi um bônus agora",
+    "label": "renda-extra-recente"
+  },
+  {
+    "text": "recebi uma herança e quero organizar a herança recebida",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "quero organizar a herança recebida porque recebi uma herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi uma herança e não sei como alocar o valor herdado",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "não sei como alocar o valor herdado porque recebi uma herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi uma herança e preciso proteger um dinheiro de herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "preciso proteger um dinheiro de herança porque recebi uma herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi uma herança e quero planejar o uso da herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "quero planejar o uso da herança porque recebi uma herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi uma herança e recebi um valor grande da família",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi um valor grande da família porque recebi uma herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi uma herança e estou com patrimônio herdado para organizar",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "estou com patrimônio herdado para organizar porque recebi uma herança",
+    "label": "heranca-recebida"
+  },
+  {
+    "text": "recebi um pix suspeito e fiz um pix para conta errada",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "fiz um pix para conta errada porque recebi um pix suspeito",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "recebi um pix suspeito e estou desconfiado de uma transferência pix",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "estou desconfiado de uma transferência pix porque recebi um pix suspeito",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "recebi um pix suspeito e quero saber se esse pix foi golpe",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "quero saber se esse pix foi golpe porque recebi um pix suspeito",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "recebi um pix suspeito e acho que houve fraude no pix",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "acho que houve fraude no pix porque recebi um pix suspeito",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "recebi um pix suspeito e o comprovante do pix parece falso",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "o comprovante do pix parece falso porque recebi um pix suspeito",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "recebi um pix suspeito e o recebedor do pix me deixou desconfiado",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "o recebedor do pix me deixou desconfiado porque recebi um pix suspeito",
+    "label": "pix-suspeito"
+  },
+  {
+    "text": "meus gastos saíram do controle e quero parar de gastar sem perceber",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "quero parar de gastar sem perceber porque meus gastos saíram do controle",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meus gastos saíram do controle e meu orçamento virou bagunça",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meu orçamento virou bagunça porque meus gastos saíram do controle",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meus gastos saíram do controle e estou passando do limite todo mês",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "estou passando do limite todo mês porque meus gastos saíram do controle",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meus gastos saíram do controle e quero entender por que gasto tanto",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "quero entender por que gasto tanto porque meus gastos saíram do controle",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meus gastos saíram do controle e meus gastos explodiram",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meus gastos explodiram porque meus gastos saíram do controle",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "meus gastos saíram do controle e não consigo controlar minhas compras",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "não consigo controlar minhas compras porque meus gastos saíram do controle",
+    "label": "gastos-descontrolados"
+  },
+  {
+    "text": "quero juntar para viajar e quero guardar para uma viagem",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero guardar para uma viagem porque quero juntar para viajar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero juntar para viajar e vou viajar em alguns meses",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "vou viajar em alguns meses porque quero juntar para viajar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero juntar para viajar e quero saber quanto juntar para viajar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero saber quanto juntar para viajar porque quero juntar para viajar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero juntar para viajar e preciso planejar gastos da viagem",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "preciso planejar gastos da viagem porque quero juntar para viajar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero juntar para viajar e estou economizando para viagem",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "estou economizando para viagem porque quero juntar para viajar",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero juntar para viajar e quero criar uma meta financeira para viagem",
+    "label": "meta-viagem"
+  },
+  {
+    "text": "quero criar uma meta financeira para viagem porque quero juntar para viajar",
+    "label": "meta-viagem"
+  }
+]

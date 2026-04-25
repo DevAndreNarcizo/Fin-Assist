@@ -1,0 +1,47 @@
+[
+  {
+    "query": "como criar um orçamento mensal?",
+    "must_contain_any": [
+      "orçamento",
+      "gastos",
+      "categoria",
+      "saldo"
+    ]
+  },
+  {
+    "query": "onde investir 5000 reais?",
+    "must_contain_any": [
+      "invest",
+      "tesouro",
+      "cdb",
+      "prazo"
+    ]
+  },
+  {
+    "query": "quero sair das dívidas",
+    "must_contain_any": [
+      "dívida",
+      "juros",
+      "negoci",
+      "caixa"
+    ]
+  },
+  {
+    "query": "como montar reserva de emergência?",
+    "must_contain_any": [
+      "reserva",
+      "liquidez",
+      "emerg",
+      "tesouro"
+    ]
+  },
+  {
+    "query": "sou estudante e quero me organizar",
+    "must_contain_any": [
+      "estudante",
+      "perfil",
+      "orçamento",
+      "prioridade"
+    ]
+  }
+]

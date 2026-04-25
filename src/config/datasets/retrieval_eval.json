@@ -1,0 +1,72 @@
+[
+  {
+    "query": "sou estudante e preciso organizar meu dinheiro",
+    "expected_doc_ids": [
+      "perfil-estudante",
+      "orcamento-essencial"
+    ]
+  },
+  {
+    "query": "estou com nome sujo e quero sair das dívidas",
+    "expected_doc_ids": [
+      "situacao-nome-sujo",
+      "dividas-cara"
+    ]
+  },
+  {
+    "query": "vale a pena tesouro selic para reserva",
+    "expected_doc_ids": [
+      "produto-tesouro-selic",
+      "reserva-emergencia"
+    ]
+  },
+  {
+    "query": "sou autônomo e minha renda varia muito",
+    "expected_doc_ids": [
+      "perfil-autonomo",
+      "reserva-emergencia"
+    ]
+  },
+  {
+    "query": "quero entender ETF para longo prazo",
+    "expected_doc_ids": [
+      "produto-etf-amplo",
+      "fiis-acoes-etfs"
+    ]
+  },
+  {
+    "query": "quero juntar dinheiro para comprar um carro",
+    "expected_doc_ids": [
+      "situacao-compra-carro",
+      "meta-financeira"
+    ]
+  },
+  {
+    "query": "recebi meu primeiro salário e não sei o que fazer",
+    "expected_doc_ids": [
+      "situacao-primeiro-salario",
+      "orcamento-essencial"
+    ]
+  },
+  {
+    "query": "como organizar dinheiro para chegada do bebê",
+    "expected_doc_ids": [
+      "situacao-nascimento-filho",
+      "perfil-casal-com-filhos"
+    ]
+  },
+  {
+    "query": "lci ou cdb para curto prazo",
+    "expected_doc_ids": [
+      "produto-lci",
+      "tesouro-cdb-lci"
+    ]
+  },
+  {
+    "query": "meu pix parece golpe",
+    "expected_doc_ids": [
+      "situacao-pix-suspeito",
+      "seguranca-fraudes"
+    ]
+  }
+]
